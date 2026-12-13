@@ -1,97 +1,93 @@
-# WordPress for Android #
+# Desh Raj Modification
 
-If you're just looking to install WordPress for Android, you can find it on [Google Play](https://play.google.com/store/apps/details?id=org.wordpress.android&referrer=utm_source%3Dgithub%26utm_medium%3Dwebsite).
-If you're a developer wanting to contribute, read on.
+Ye ek personally modified Jetpack / WordPress Android app hai, jo **Right News** (rightnews.in) par tez Hindi news publishing ke liye banaya gaya hai.
 
-## Build Instructions ##
+Ye WordPress-Android **26.7** version par based hai. Saari modifications ek hi patch file — `Desh-Raj-Modification.patch` — se apply hoti hain, aur APK GitHub Actions se apne aap ban jata hai.
 
-1. Make sure you've installed [Android Studio](https://developer.android.com/studio).
-2. Install npm using [Node Version Manager](https://github.com/nvm-sh/nvm)(nvm), as described in step one from the [Block Editor Quickstart guide](https://developer.wordpress.org/block-editor/getting-started/devenv/#quickstart)
-3. `cd WordPress-Android` to enter the working directory.
-4. In Android Studio, open the project from the local repository. This will auto-generate `local.properties` with the SDK location.
-5. Recommended: The CI uses JDK11 to build the app and run the tests. Some tests won't pass on the JDK embedded in Android Studio (JDK8). You might want to set JAVA_HOME and JDK location in Android Studio to JDK11.
-6. Go to Tools → AVD Manager and create an emulated device.
-7. Run.
+**Ye app sirf Right News par nahi, kisi bhi WordPress site par chalega.** Login karke jo site select karoge, saare features usi site par kaam karenge.
 
-Notes:
+## Features
 
-* To use WordPress.com features (signing in with a WordPress.com account, the Reader, Stats, etc.) you need your own WordPress.com OAuth2 client ID and secret. Please read the [WordPress.com Authentication](docs/wpcom-authentication.md) guide.
-* While loading/building the app in Android Studio, ignore the prompt to update the Gradle plugin version, as that will probably introduce build errors. On the other hand, feel free to update if you are planning to work on ensuring the compatibility of the newer version.
+### 1. Desh Raj Meta
 
-## Build and Test ##
+Article ke **end me** ye block lagao:
 
-To build, install, and test the project from the command line:
+```
+Desh Raj Meta
+slug: shimla-barfbari-paryatak-bheed
+tags: Shimla Snowfall, Tourism
+categories: Himachal, National
+```
 
-    $ ./gradlew assembleWordPressDebug                        # assemble the debug .apk
-    $ ./gradlew installWordPressDebug                         # install the debug .apk if you have an
-                                                                     # emulator or an Android device connected
-    $ ./gradlew :WordPress:testWordPressDebugUnitTest         # assemble, install and run unit tests
-    $ ./gradlew :WordPress:connectedWordPressDebugAndroidTest # assemble, install and run Android tests
+- **slug:** chhote aksharon me, shabdon ke beech hyphen `-`
+- **tags:** English me, comma `,` se alag
+- **categories:** site me jo categories pehle se hain, unke exact naam. Jo category site me nahi hai, wo skip ho jayegi — nayi category nahi banegi
 
-## Running the app ##
+Publish karte hi slug, tags aur categories khud bhar jayenge. Ye block article se hat jayega, reader ko dikhega nahi.
 
-You can sign in with a self-hosted WordPress site or with a WordPress.com account.
+### 2. Auto-attach featured image
 
-To use your own site, choose "Enter your existing site address" on the app start up screen, then enter the URL of your site and your credentials. If you don't have a site, you can create a temporary test site for free at https://jurassic.ninja/.
+Photo phone ke **Downloads folder** me honi chahiye. Do tareeke hain, jo pehle match ho jaye:
 
-To use a WordPress.com account, first configure your own OAuth2 credentials by following the [WordPress.com Authentication](docs/wpcom-authentication.md) guide, then choose "Log in or sign up with WordPress.com" on the app start up screen.
+**Tareeka 1 — file ka naam** (slug ke shabd, beech me space):
 
-## Directory structure ##
-    .
-    ├── libs                    # dependencies used to build debug variants
-    ├── tools                   # script collection
-    ├── gradle.properties       # properties imported by the build script
-    ├── WordPress
-    │   |-- build.gradle        # main build script
-    │   └── src
-    │       ├── androidTest     # Android test assets, resources and code
-    │       ├── test            # Unit tests
-    │       ├── main
-    │       │   ├── assets      # main project assets
-    │       │   ├── java        # main project java code
-    │       │   └── res         # main project resources
-    │       ├── debug           # debug variant
-    │       └── release         # release variant
+```
+Shimla Barfbari Paryatak Bheed.jpg
+```
 
-## Google Configuration ##
+**Tareeka 2 — photo ke Comment me slug:**
 
-Google Sign-In is only available for WordPress.com accounts through the [official app][1].
-Contributors can build and run the app without issue, but Google Sign-In will always fail.
-Google Sign-In requires configuration files which contain client and server information
-that can't be shared publicly. More documentation and guides can be found on the
-[Google Identity Platform website][8].
+```
+shimla-barfbari-paryatak-bheed
+```
 
-## Contributing
+Comment me hyphen ho ya space, dono chalega. Bade-chhote akshar se bhi fark nahi padta. Photo apne aap featured image ban jayegi.
 
-Read our [Contributing Guide](CONTRIBUTING.md) to learn about reporting issues, contributing code, and more ways to contribute.
+### 3. Author Stats
 
-## Security
+Home screen par author-wise post counting dikhti hai — **Author Today, All Author Today, Current Month, Last Month**. Card par tap karne se poori stats screen khulti hai: author ke tabs, 7 din ka graph, pichhle din se comparison percentage (minus me red, plus me green) aur author ki post list.
 
-If you happen to find a security vulnerability, we would appreciate you letting us know at https://hackerone.com/automattic and allowing us to respond before disclosing the issue publicly.
+Ye jis site me login ho, usi site ke data se chalta hai. Site ka data public hona chahiye, jaise Right News ka hai.
 
-## Getting in Touch
+### 4. Smart publish sheet
 
-If you have questions or just want to say hi, join the [WordPress Slack](https://chat.wordpress.org) and drop a message on the `#mobile` channel.
+Publish dabane par sheet me **Slug, Tags, Categories aur Image** — sab dikhta hai aur yahin se change bhi ho jata hai. Post Settings kholne ki zaroorat nahi padti. Photo centre me apne size ke hisaab se dikhti hai (1:1 square, 16:9 chaudi).
 
-## Documentation
+**Require all fields to publish** setting ON ho to publish button tabhi green hoga jab chaaro (slug, tags, categories, image) set honge. Kuch missing ho to button dim rahega aur publish nahi hoga.
 
-- [WordPress.com Authentication](docs/wpcom-authentication.md) - configuring your own OAuth2 credentials
-- [Coding Style](docs/coding-style.md) - guidelines and validation and auto-formatting tools
-- [Pull Request Guidelines](docs/pull-request-guidelines.md) - branch naming and how to write good pull requests
+### 5. Category picker
 
-Please read the [docs](docs/) for more.
+Category select karne par upar do tabs aate hain — **RECENT** aur **DEFAULT**. Recent me jo category sabse zyada use hoti hai wo sabse upar hoti hai, aur picker tumhara last select kiya hua tab yaad rakhta hai.
 
-## Resources
+### 6. Editor improvements
 
-- [WordPress Mobile Blog](http://make.wordpress.org/mobile)
-- [WordPress Mobile Handbook](http://make.wordpress.org/mobile/handbook/)
+- Toolbar me **Post Settings** button
+- Slug likhte hi set ho jata hai, clear (×) button ke saath
+- Tags clear (×) button
+- Slug dialog ke saath keyboard khud khulta aur band hota hai
+- Haal ki categories upar
+- Khali paragraph apne aap saaf
+- Debug Menu nahi hai
 
-## License ##
+### 7. Halka APK
 
-WordPress for Android is an Open Source project covered by the
-[GNU General Public License version 2](LICENSE.md). Note: code
-in the `libs/` directory comes from external libraries, which might
-be covered by a different license compatible with the GPLv2.
+Sirf 64-bit (arm64) build — APK ka size chhota rehta hai.
 
-[1]: https://play.google.com/store/apps/details?id=org.wordpress.android
-[8]: https://developers.google.com/identity/
+## Settings
+
+Saare features **Me → Desh Raj Modification** se ON/OFF hote hain. Sab default ON hain:
+
+- **Desh Raj Meta** — Automatically fills slug, tags and categories from the Desh Raj Meta block in your article.
+- **Auto-attach featured image** — Finds the featured image in Downloads by slug name, or by the slug in the photo's comment.
+- **Author Stats** — Shows author-wise post counts, graph and post list on the home screen.
+- **Require all fields to publish** — Slug, tags, categories and featured image must be set before publishing.
+
+## Build ka tareeka
+
+1. `Desh-Raj-Modification.patch` WordPress-Android tag **26.7** par apply hoti hai.
+2. GitHub Actions workflow **Build Jetpack APK** debug APK banata hai.
+3. `jetpack-debug-apk` artifact download karke APK install karo.
+
+## Note
+
+Ye Right News ke liye banaya gaya personal fork hai. Iska Automattic ya WordPress.com se koi sambandh nahi hai. Ye app official Jetpack app ke saath-saath install hota hai, ye Play Store update nahi hai.
