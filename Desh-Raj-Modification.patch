@@ -11402,7 +11402,7 @@ index 160d404f..a98731cf 100644
 +
  </menu>
 diff --git a/WordPress/src/main/res/values/strings.xml b/WordPress/src/main/res/values/strings.xml
-index 443a5b8d..0919cc2c 100644
+index 443a5b8d..20e198bf 100644
 --- a/WordPress/src/main/res/values/strings.xml
 +++ b/WordPress/src/main/res/values/strings.xml
 @@ -2713,6 +2713,139 @@
@@ -11521,7 +11521,7 @@ index 443a5b8d..0919cc2c 100644
 +    <string name="blogger_pages_total">Total Pages</string>
 +    <string name="blogger_settings_readonly_note">Blogger\'s API does not allow changing the blog title, description, URL or theme from any app — Google only allows that in Blogger\'s own dashboard. Everything the API does allow (posts, pages, labels, drafts, schedule, delete, stats) works here in the app.</string>
 +    <string name="blogger_themes">Themes</string>
-+    <string name="blogger_themes_unavailable">Google's Blogger API has no theme option at all — no app can view or change a Blogger theme through the API, and this app does not use a WebView. Theme can only be changed in Blogger's own dashboard. Posts, pages, labels, drafts, schedule, delete and stats all work here in the app.</string>
++    <string name="blogger_themes_unavailable">Google\'s Blogger API has no theme option at all — no app can view or change a Blogger theme through the API, and this app does not use a WebView. Theme can only be changed in Blogger\'s own dashboard. Posts, pages, labels, drafts, schedule, delete and stats all work here in the app.</string>
 +    <!--Right News: Author Stats (wp-json)-->
 +    <string name="author_stats_title">Author Stats</string>
 +    <string name="author_stats_error_title">Couldn\'t load author stats</string>
