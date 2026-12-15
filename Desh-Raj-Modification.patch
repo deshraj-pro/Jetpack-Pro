@@ -43,10 +43,10 @@ index 175a865f..c7bad3e8 100644
      }
  
 diff --git a/WordPress/src/main/AndroidManifest.xml b/WordPress/src/main/AndroidManifest.xml
-index 2c2cff15..3fe39f4a 100644
+index 2c2cff15..bb5db727 100644
 --- a/WordPress/src/main/AndroidManifest.xml
 +++ b/WordPress/src/main/AndroidManifest.xml
-@@ -259,6 +259,25 @@
+@@ -259,6 +259,18 @@
              android:configChanges="orientation|screenSize"
              android:label="@string/account_settings"
              android:theme="@style/WordPress.NoActionBar" />
@@ -62,13 +62,6 @@ index 2c2cff15..3fe39f4a 100644
 +            android:configChanges="orientation|screenSize"
 +            android:label="@string/author_stats_title"
 +            android:theme="@style/WordPress.NoActionBar" />
-+        <!-- Right News: Bulk Publish screen -->
-+        <activity
-+            android:name=".ui.posts.bulk.BulkPublishActivity"
-+            android:configChanges="orientation|screenSize"
-+            android:label="@string/bulk_publish_title"
-+            android:theme="@style/WordPress.NoActionBar"
-+            android:windowSoftInputMode="adjustResize" />
          <activity
              android:name=".ui.prefs.AppSettingsActivity"
              android:configChanges="locale|orientation|screenSize"
@@ -113,30 +106,28 @@ index f46f1bf9..24871e07 100644
              ActivityLauncher.viewAppSettingsForResult(activity)
          }
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapter.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapter.kt
-index 03535d83..8504fbdf 100644
+index 03535d83..69f0d87e 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapter.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapter.kt
-@@ -6,6 +6,9 @@ import androidx.recyclerview.widget.ListAdapter
+@@ -6,6 +6,8 @@ import androidx.recyclerview.widget.ListAdapter
  import org.wordpress.android.fluxc.store.AccountStore
  import org.wordpress.android.ui.main.utils.MeGravatarLoader
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.ActivityCard
 +import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.AuthorStatsCard.AuthorStatsCardWithData
-+import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BulkPublishCard
 +import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.AuthorStatsCard.Error as AuthorStatsErrorCard
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BlazeCard.BlazeCampaignsCardModel
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BlazeCard.PromoteWithBlazeCard
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BloganuaryNudgeCardModel
-@@ -34,6 +37,9 @@ import org.wordpress.android.ui.mysite.MySiteCardAndItem.JetpackBadge
+@@ -34,6 +36,8 @@ import org.wordpress.android.ui.mysite.MySiteCardAndItem.JetpackBadge
  import org.wordpress.android.ui.mysite.cards.blaze.BlazeCampaignsCardViewHolder
  import org.wordpress.android.ui.mysite.cards.blaze.PromoteWithBlazeCardViewHolder
  import org.wordpress.android.ui.mysite.cards.dashboard.activity.ActivityCardViewHolder
 +import org.wordpress.android.ui.mysite.cards.dashboard.authorstats.AuthorStatsCardViewHolder
 +import org.wordpress.android.ui.mysite.cards.dashboard.authorstats.AuthorStatsErrorCardViewHolder
-+import org.wordpress.android.ui.mysite.cards.dashboard.bulkpublish.BulkPublishCardViewHolder
  import org.wordpress.android.ui.mysite.cards.dashboard.bloganuary.BloganuaryNudgeCardViewHolder
  import org.wordpress.android.ui.mysite.cards.dashboard.bloggingprompts.BloggingPromptCardViewHolder
  import org.wordpress.android.ui.mysite.cards.dashboard.bloggingprompts.BloggingPromptsCardAnalyticsTracker
-@@ -99,6 +105,12 @@ class MySiteAdapter(
+@@ -99,6 +103,11 @@ class MySiteAdapter(
              MySiteCardAndItem.Type.TODAYS_STATS_CARD_ERROR.ordinal,
              MySiteCardAndItem.Type.POST_CARD_ERROR.ordinal -> ErrorWithinCardViewHolder(parent, uiHelpers)
              MySiteCardAndItem.Type.TODAYS_STATS_CARD.ordinal -> TodaysStatsCardViewHolder(parent, uiHelpers)
@@ -145,57 +136,52 @@ index 03535d83..8504fbdf 100644
 +                parent,
 +                uiHelpers
 +            )
-+            MySiteCardAndItem.Type.BULK_PUBLISH_CARD.ordinal -> BulkPublishCardViewHolder(parent)
              MySiteCardAndItem.Type.POST_CARD_WITH_POST_ITEMS.ordinal ->
                  PostCardViewHolder.PostCardWithPostItemsViewHolder(parent, imageManager, uiHelpers)
              MySiteCardAndItem.Type.BLOGGING_PROMPT_CARD.ordinal -> BloggingPromptCardViewHolder(
-@@ -146,6 +158,9 @@ class MySiteAdapter(
+@@ -146,6 +155,8 @@ class MySiteAdapter(
              is ErrorCardViewHolder -> holder.bind(getItem(position)  as ErrorCard)
              is ErrorWithinCardViewHolder -> holder.bind(getItem(position)  as ErrorWithinCard)
              is TodaysStatsCardViewHolder -> holder.bind(getItem(position)  as TodaysStatsCardWithData)
 +            is AuthorStatsCardViewHolder -> holder.bind(getItem(position) as AuthorStatsCardWithData)
 +            is AuthorStatsErrorCardViewHolder -> holder.bind(getItem(position) as AuthorStatsErrorCard)
-+            is BulkPublishCardViewHolder -> holder.bind(getItem(position) as BulkPublishCard)
              is PostCardViewHolder<*> -> holder.bind(getItem(position)  as PostCard)
              is BloggingPromptCardViewHolder -> holder.bind(getItem(position)  as BloggingPromptCardWithData)
              is BloganuaryNudgeCardViewHolder -> holder.bind(getItem(position)  as BloganuaryNudgeCardModel)
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapterDiffCallback.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapterDiffCallback.kt
-index c86cd26d..3c6b8bfd 100644
+index c86cd26d..31dd3acf 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapterDiffCallback.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapterDiffCallback.kt
-@@ -2,6 +2,8 @@ package org.wordpress.android.ui.mysite
+@@ -2,6 +2,7 @@ package org.wordpress.android.ui.mysite
  
  import androidx.recyclerview.widget.DiffUtil
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.ActivityCard
 +import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.AuthorStatsCard.AuthorStatsCardWithData
-+import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BulkPublishCard
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BlazeCard.BlazeCampaignsCardModel
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BlazeCard.PromoteWithBlazeCard
  import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BloganuaryNudgeCardModel
-@@ -44,6 +46,8 @@ object MySiteAdapterDiffCallback : DiffUtil.ItemCallback<MySiteCardAndItem>() {
+@@ -44,6 +45,7 @@ object MySiteAdapterDiffCallback : DiffUtil.ItemCallback<MySiteCardAndItem>() {
              oldItem is ErrorCard && updatedItem is ErrorCard -> true
              oldItem is ErrorWithinCard && updatedItem is ErrorWithinCard -> true
              oldItem is TodaysStatsCardWithData && updatedItem is TodaysStatsCardWithData -> true
 +            oldItem is AuthorStatsCardWithData && updatedItem is AuthorStatsCardWithData -> true
-+            oldItem is BulkPublishCard && updatedItem is BulkPublishCard -> true
              oldItem is PostCardWithPostItems && updatedItem is PostCardWithPostItems -> true
              oldItem is BloggingPromptCardWithData && updatedItem is BloggingPromptCardWithData -> true
              oldItem is BloganuaryNudgeCardModel && updatedItem is BloganuaryNudgeCardModel -> true
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteCardAndItem.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteCardAndItem.kt
-index b1bd48ab..b707087c 100644
+index b1bd48ab..c70881bf 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteCardAndItem.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteCardAndItem.kt
-@@ -37,6 +37,9 @@ sealed class MySiteCardAndItem(open val type: Type) {
+@@ -37,6 +37,8 @@ sealed class MySiteCardAndItem(open val type: Type) {
          ERROR_CARD,
          TODAYS_STATS_CARD_ERROR,
          TODAYS_STATS_CARD,
 +        AUTHOR_STATS_CARD_ERROR,
 +        AUTHOR_STATS_CARD,
-+        BULK_PUBLISH_CARD,
          POST_CARD_ERROR,
          POST_CARD_WITH_POST_ITEMS,
          BLOGGING_PROMPT_CARD,
-@@ -156,6 +159,44 @@ sealed class MySiteCardAndItem(open val type: Type) {
+@@ -156,6 +158,36 @@ sealed class MySiteCardAndItem(open val type: Type) {
              )
          }
  
@@ -229,48 +215,36 @@ index b1bd48ab..b707087c 100644
 +            )
 +        }
 +
-+        // Right News: Bulk Publish entry, right below the Author
-+        // Stats card. One button opens the Bulk Publish screen for
-+        // the selected site. Hidden while the Bulk Publish toggle in
-+        // Desh Raj Modification is OFF.
-+        data class BulkPublishCard(
-+            val onButtonClick: () -> Unit = {}
-+        ) : Card(Type.BULK_PUBLISH_CARD)
-+
          sealed class PagesCard(
              override val type: Type,
          ) : Card(type) {
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteFragment.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteFragment.kt
-index 70e91a59..314d859e 100644
+index 70e91a59..962cc78c 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteFragment.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteFragment.kt
-@@ -43,6 +43,8 @@ import org.wordpress.android.ui.main.WPMainActivity.OnScrollToTopListener
+@@ -43,6 +43,7 @@ import org.wordpress.android.ui.main.WPMainActivity.OnScrollToTopListener
  import org.wordpress.android.ui.main.jetpack.migration.JetpackMigrationActivity
  import org.wordpress.android.ui.main.utils.MeGravatarLoader
  import org.wordpress.android.ui.mysite.MySiteViewModel.State
 +import org.wordpress.android.ui.mysite.cards.dashboard.authorstats.AuthorStatsActivity
-+import org.wordpress.android.ui.posts.bulk.BulkPublishActivity
  import org.wordpress.android.ui.mysite.cards.dashboard.bloggingprompts.BloggingPromptsCardAnalyticsTracker
  import org.wordpress.android.ui.mysite.jetpackbadge.JetpackPoweredBottomSheetFragment
  import org.wordpress.android.ui.pages.SnackbarMessageHolder
-@@ -638,6 +640,12 @@ class MySiteFragment : Fragment(R.layout.my_site_fragment),
+@@ -638,6 +639,9 @@ class MySiteFragment : Fragment(R.layout.my_site_fragment),
              StatsLaunchedFrom.TODAY_STATS_CARD
          )
  
 +        is SiteNavigationAction.OpenAuthorStats ->
 +            AuthorStatsActivity.start(requireActivity(), action.site)
 +
-+        is SiteNavigationAction.OpenBulkPublish ->
-+            BulkPublishActivity.start(requireActivity(), action.site)
-+
          is SiteNavigationAction.OpenExternalUrl ->
              ActivityLauncher.openUrlExternal(requireActivity(), action.url)
          is SiteNavigationAction.OpenUrlInWebView ->
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/SiteNavigationAction.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/SiteNavigationAction.kt
-index 0e10250d..efa6c2bd 100644
+index 0e10250d..c3790598 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/SiteNavigationAction.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/SiteNavigationAction.kt
-@@ -52,6 +52,14 @@ sealed class SiteNavigationAction {
+@@ -52,6 +52,10 @@ sealed class SiteNavigationAction {
      data class EditDraftPost(val site: SiteModel, val postId: Int) : SiteNavigationAction()
      data class EditScheduledPost(val site: SiteModel, val postId: Int) : SiteNavigationAction()
      data class OpenStatsByDay(val site: SiteModel) : SiteNavigationAction()
@@ -278,18 +252,14 @@ index 0e10250d..efa6c2bd 100644
 +    data class OpenAuthorStats(
 +        val site: SiteModel
 +    ) : SiteNavigationAction()
-+    // Right News: Bulk Publish — open the Bulk Publish screen
-+    data class OpenBulkPublish(
-+        val site: SiteModel
-+    ) : SiteNavigationAction()
      data class OpenExternalUrl(val url: String) : SiteNavigationAction()
      data class OpenUrlInWebView(val url: String) : SiteNavigationAction()
      data class OpenDeepLink(val url: String) : SiteNavigationAction()
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/dashboard/CardViewModelSlice.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/dashboard/CardViewModelSlice.kt
-index 11a3bdb0..719429ac 100644
+index 11a3bdb0..84e57be5 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/dashboard/CardViewModelSlice.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/dashboard/CardViewModelSlice.kt
-@@ -21,12 +21,14 @@ import org.wordpress.android.ui.mysite.MySiteCardAndItem
+@@ -21,6 +21,7 @@ import org.wordpress.android.ui.mysite.MySiteCardAndItem
  import org.wordpress.android.ui.mysite.SiteNavigationAction
  import org.wordpress.android.ui.mysite.cards.dashboard.activity.ActivityLogCardViewModelSlice
  import org.wordpress.android.ui.mysite.cards.dashboard.activity.DashboardActivityLogCardFeatureUtils
@@ -297,14 +267,7 @@ index 11a3bdb0..719429ac 100644
  import org.wordpress.android.ui.mysite.cards.dashboard.pages.PagesCardViewModelSlice
  import org.wordpress.android.ui.mysite.cards.dashboard.posts.PostsCardViewModelSlice
  import org.wordpress.android.ui.mysite.cards.dashboard.todaysstats.TodaysStatsViewModelSlice
- import org.wordpress.android.ui.mysite.cards.dynamiccard.DynamicCardsViewModelSlice
- import org.wordpress.android.ui.pages.SnackbarMessageHolder
- import org.wordpress.android.ui.prefs.AppPrefsWrapper
-+import org.wordpress.android.ui.prefs.DeshRajPrefs
- import org.wordpress.android.ui.utils.ListItemInteraction
- import org.wordpress.android.ui.utils.UiString
- import org.wordpress.android.util.BuildConfigWrapper
-@@ -48,14 +50,19 @@ class CardViewModelSlice @Inject constructor(
+@@ -48,6 +49,7 @@ class CardViewModelSlice @Inject constructor(
      private val pagesCardViewModelSlice: PagesCardViewModelSlice,
      private val dynamicCardsViewModelSlice: DynamicCardsViewModelSlice,
      private val todaysStatsViewModelSlice: TodaysStatsViewModelSlice,
@@ -312,20 +275,7 @@ index 11a3bdb0..719429ac 100644
      private val postsCardViewModelSlice: PostsCardViewModelSlice,
      private val activityLogCardViewModelSlice: ActivityLogCardViewModelSlice,
      private val preferences: PreferenceUtils.PreferenceUtilsWrapper,
-     private val buildConfigWrapper: BuildConfigWrapper,
--    private val cardsTracker: CardsTracker
-+    private val cardsTracker: CardsTracker,
-+    private val deshRajPrefs: DeshRajPrefs
- ) {
-     private lateinit var scope: CoroutineScope
- 
-+    // Right News: site the Bulk Publish card opens for.
-+    private var lastSite: SiteModel? = null
-+
-     private var collectJob: Job? = null
-     private var fetchJob: Job? = null
- 
-@@ -65,14 +72,16 @@ class CardViewModelSlice @Inject constructor(
+@@ -65,14 +67,16 @@ class CardViewModelSlice @Inject constructor(
      val uiModel: MutableLiveData<CardsState> = merge(
          dynamicCardsViewModelSlice.topDynamicCards,
          todaysStatsViewModelSlice.uiModel,
@@ -343,7 +293,7 @@ index 11a3bdb0..719429ac 100644
              pagesCard,
              postsCard,
              activityCard,
-@@ -84,6 +93,7 @@ class CardViewModelSlice @Inject constructor(
+@@ -84,6 +88,7 @@ class CardViewModelSlice @Inject constructor(
      private fun mergeUiModels(
          topDynamicCards: List<MySiteCardAndItem.Card>?,
          todaysStatsCard: MySiteCardAndItem.Card.TodaysStatsCard?,
@@ -351,24 +301,15 @@ index 11a3bdb0..719429ac 100644
          pagesCard: MySiteCardAndItem.Card.PagesCard?,
          postsCard: List<MySiteCardAndItem.Card>?,
          activityCard: MySiteCardAndItem.Card.ActivityCard?,
-@@ -91,6 +101,16 @@ class CardViewModelSlice @Inject constructor(
+@@ -91,6 +96,7 @@ class CardViewModelSlice @Inject constructor(
      ): CardsState {
          val cards = mutableListOf<MySiteCardAndItem.Card>()
          todaysStatsCard?.let { cards.add(todaysStatsCard) }
 +        authorStatsCard?.let { cards.add(authorStatsCard) }
-+        // Right News: Bulk Publish entry right below Author Stats,
-+        // hidden while its Desh Raj Modification toggle is OFF.
-+        if (deshRajPrefs.isBulkPublishEnabled()) {
-+            cards.add(
-+                MySiteCardAndItem.Card.BulkPublishCard(
-+                    onButtonClick = { onBulkPublishClick() }
-+                )
-+            )
-+        }
          postsCard?.let { cards.addAll(postsCard) }
          pagesCard?.let { cards.add(pagesCard) }
          activityCard?.let { cards.add(activityCard) }
-@@ -102,6 +122,7 @@ class CardViewModelSlice @Inject constructor(
+@@ -102,6 +108,7 @@ class CardViewModelSlice @Inject constructor(
          _onNavigation,
          pagesCardViewModelSlice.onNavigation,
          todaysStatsViewModelSlice.onNavigation,
@@ -376,7 +317,7 @@ index 11a3bdb0..719429ac 100644
          postsCardViewModelSlice.onNavigation,
          activityLogCardViewModelSlice.onNavigation,
          dynamicCardsViewModelSlice.onNavigation,
-@@ -120,12 +141,15 @@ class CardViewModelSlice @Inject constructor(
+@@ -120,12 +127,14 @@ class CardViewModelSlice @Inject constructor(
  
      fun initialize(scope: CoroutineScope) {
          this.scope = scope
@@ -386,26 +327,12 @@ index 11a3bdb0..719429ac 100644
      fun buildCard(
          siteModel: SiteModel
      ) {
-+        lastSite = siteModel
          _isRefreshing.postValue(true)
 +        authorStatsCardViewModelSlice.buildCard(siteModel)
          // fetch data from store and then refresh the data from the server
          collectJob?.cancel()
          collectJob = scope.launch(bgDispatcher) {
-@@ -220,6 +244,12 @@ class CardViewModelSlice @Inject constructor(
-                 && (uiModel.value as CardsState.Success).bottomCards.isEmpty()
-     }
- 
-+    private fun onBulkPublishClick() {
-+        lastSite?.let { site ->
-+            _onNavigation.postValue(Event(SiteNavigationAction.OpenBulkPublish(site)))
-+        }
-+    }
-+
-     private fun onDashboardErrorRetry() {
-         _refresh.postValue(Event(true))
-     }
-@@ -262,6 +292,7 @@ class CardViewModelSlice @Inject constructor(
+@@ -262,6 +271,7 @@ class CardViewModelSlice @Inject constructor(
          uiModel.postValue(CardsState.Success(emptyList(), emptyList(), emptyList()))
          collectJob?.cancel()
          fetchJob?.cancel()
@@ -2263,46 +2190,16 @@ index 00000000..b172ad25
 +        _uiModel.postValue(null)
 +    }
 +}
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/dashboard/bulkpublish/BulkPublishCardViewHolder.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/dashboard/bulkpublish/BulkPublishCardViewHolder.kt
-new file mode 100644
-index 00000000..e1b67171
---- /dev/null
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/dashboard/bulkpublish/BulkPublishCardViewHolder.kt
-@@ -0,0 +1,23 @@
-+package org.wordpress.android.ui.mysite.cards.dashboard.bulkpublish
-+
-+import android.view.ViewGroup
-+import org.wordpress.android.databinding.MySiteBulkPublishCardBinding
-+import org.wordpress.android.ui.mysite.MySiteCardAndItem.Card.BulkPublishCard
-+import org.wordpress.android.ui.mysite.MySiteCardAndItemViewHolder
-+import org.wordpress.android.util.extensions.viewBinding
-+
-+/**
-+ * Right News: Bulk Publish card on My Site, right below the Author
-+ * Stats card. The button (and the whole card) opens the Bulk Publish
-+ * screen for the selected site.
-+ */
-+class BulkPublishCardViewHolder(
-+    parent: ViewGroup
-+) : MySiteCardAndItemViewHolder<MySiteBulkPublishCardBinding>(
-+    parent.viewBinding(MySiteBulkPublishCardBinding::inflate)
-+) {
-+    fun bind(card: BulkPublishCard) = with(binding) {
-+        bulkPublishCardButton.setOnClickListener { card.onButtonClick() }
-+        mySiteBulkPublishCard.setOnClickListener { card.onButtonClick() }
-+    }
-+}
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/nocards/NoCardsMessageViewModelSlice.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/nocards/NoCardsMessageViewModelSlice.kt
-index 6fe9d20c..f3331540 100644
+index 6fe9d20c..9d63c424 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/nocards/NoCardsMessageViewModelSlice.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/mysite/cards/nocards/NoCardsMessageViewModelSlice.kt
-@@ -63,6 +63,9 @@ class NoCardsMessageViewModelSlice @Inject constructor(
+@@ -63,6 +63,8 @@ class NoCardsMessageViewModelSlice @Inject constructor(
              MySiteCardAndItem.Type.ERROR_CARD,
              MySiteCardAndItem.Type.TODAYS_STATS_CARD_ERROR,
              MySiteCardAndItem.Type.TODAYS_STATS_CARD,
 +            MySiteCardAndItem.Type.AUTHOR_STATS_CARD_ERROR,
 +            MySiteCardAndItem.Type.AUTHOR_STATS_CARD,
-+            MySiteCardAndItem.Type.BULK_PUBLISH_CARD,
              MySiteCardAndItem.Type.POST_CARD_ERROR,
              MySiteCardAndItem.Type.POST_CARD_WITH_POST_ITEMS,
              MySiteCardAndItem.Type.BLOGGING_PROMPT_CARD,
@@ -2378,25 +2275,12 @@ index 8c41cca4..563621f2 100644
 +    BLAZE(6, "blaze"),
 +    BLOGGING_PROMPTS(7, "blogging_prompts")
  }
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/pages/PagesFragment.kt b/WordPress/src/main/java/org/wordpress/android/ui/pages/PagesFragment.kt
-index fb1d3a86..1a655c45 100644
---- a/WordPress/src/main/java/org/wordpress/android/ui/pages/PagesFragment.kt
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/pages/PagesFragment.kt
-@@ -595,6 +595,8 @@ class PagesFragment : Fragment(R.layout.pages_fragment), ScrollableViewInitializ
-     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-         super.onCreateOptionsMenu(menu, inflater)
-         inflater.inflate(R.menu.posts_and_pages_list_menu, menu)
-+        // Right News: Bulk Publish is a Posts entry, not Pages.
-+        menu.findItem(R.id.bulk_publish_menu_item)?.isVisible = false
-         actionMenuItem = checkNotNull(menu.findItem(R.id.toggle_search)) {
-             "Menu does not contain mandatory search item"
-         }
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/ApplyPostMetaUseCase.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/ApplyPostMetaUseCase.kt
 new file mode 100644
-index 00000000..de701b2e
+index 00000000..f4b39287
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/ApplyPostMetaUseCase.kt
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,96 @@
 +package org.wordpress.android.ui.posts
 +
 +import org.wordpress.android.fluxc.model.PostModel
@@ -2421,11 +2305,10 @@ index 00000000..de701b2e
 +    fun apply(postModel: PostModel, site: SiteModel?): List<String> {
 +        val parsed = postMetaParser.parse(postModel.content)
 +        val meta = parsed.meta
-+        // The batch number is always remembered for photo pairing,
-+        // whatever the toggles say: single-post auto-attach matches
-+        // the "#N" photo comment by this number even when Bulk
-+        // Publish (or Desh Raj Meta) is OFF. The block itself,
-+        // number line included, is stripped below as usual.
++        // The number is always remembered for photo pairing, whatever
++        // the toggle says: auto-attach matches the "#N" photo comment
++        // by this number. The block itself, number line included, is
++        // stripped below as usual and never reaches the post.
 +        meta.number?.let { deshRajPrefs.recordPostNumber(postModel.id, it) }
 +        // Toggle OFF: remove the block from the content, but do not apply
 +        // the slug, tags or categories — and never leak the block into a
@@ -2437,49 +2320,21 @@ index 00000000..de701b2e
 +            recordRecents(postModel)
 +            return parsed.warnings
 +        }
-+        if (meta.slug == null && meta.tags.isEmpty() && meta.categories.isEmpty() &&
-+            meta.title == null
-+        ) {
++        if (meta.slug == null && meta.tags.isEmpty() && meta.categories.isEmpty()) {
 +            // Nothing to apply (for example a block carrying only the
-+            // Bulk Publish "number:" line), but the block itself must
-+            // still never leak into the published post.
++            // "number:" line), but the block itself must still never
++            // leak into the published post.
 +            if (parsed.cleanedContent != postModel.content) {
 +                postModel.setContent(parsed.cleanedContent)
 +            }
 +            recordRecents(postModel)
 +            return parsed.warnings
 +        }
-+        val warnings = applyMeta(postModel, meta, site).toMutableList()
-+        warnings.addAll(0, parsed.warnings)
-+        if (parsed.cleanedContent != postModel.content) {
-+            postModel.setContent(parsed.cleanedContent)
-+        }
-+        recordRecents(postModel)
-+        warnings.forEach { AppLog.w(AppLog.T.POSTS, "ApplyPostMetaUseCase: $it") }
-+        return warnings
-+    }
-+
-+    /**
-+     * Applies already-parsed meta fields (slug, tags, categories and,
-+     * when the post has no title yet, the title) to the post. Bulk
-+     * Publish parses the pasted batch itself and then applies each
-+     * post's meta through this same path, so category matching and
-+     * warnings behave exactly like the single-post editor flow. The
-+     * batch "number" is pairing information only and is never written
-+     * to the post.
-+     */
-+    fun applyMeta(postModel: PostModel, meta: PostMeta, site: SiteModel?): List<String> {
 +        meta.slug?.let { postModel.setSlug(it) }
 +        if (meta.tags.isNotEmpty()) {
 +            postModel.setTagNameList(meta.tags)
 +        }
-+        // Only fill an empty title — a title Desh typed in the editor
-+        // (or the bulk paste's first line) always wins over the meta.
-+        val metaTitle = meta.title
-+        if (!metaTitle.isNullOrBlank() && postModel.title.isNullOrBlank()) {
-+            postModel.setTitle(metaTitle.trim())
-+        }
-+        val warnings = mutableListOf<String>()
++        val warnings = parsed.warnings.toMutableList()
 +        if (meta.categories.isNotEmpty() && site != null) {
 +            val siteCategories = getCategoriesUseCase.getCategoriesForSite(site)
 +            val ids = mutableListOf<Long>()
@@ -2502,6 +2357,11 @@ index 00000000..de701b2e
 +                postModel.setCategoryIdList(ids)
 +            }
 +        }
++        if (parsed.cleanedContent != postModel.content) {
++            postModel.setContent(parsed.cleanedContent)
++        }
++        recordRecents(postModel)
++        warnings.forEach { AppLog.w(AppLog.T.POSTS, "ApplyPostMetaUseCase: $it") }
 +        return warnings
 +    }
 +
@@ -2519,10 +2379,10 @@ index 00000000..de701b2e
 +}
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/AutoFeaturedImageUseCase.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/AutoFeaturedImageUseCase.kt
 new file mode 100644
-index 00000000..e99b737c
+index 00000000..93bb925f
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/AutoFeaturedImageUseCase.kt
-@@ -0,0 +1,250 @@
+@@ -0,0 +1,320 @@
 +package org.wordpress.android.ui.posts
 +
 +import android.Manifest
@@ -2538,8 +2398,6 @@ index 00000000..e99b737c
 +import org.wordpress.android.fluxc.model.PostModel
 +import org.wordpress.android.fluxc.model.SiteModel
 +import org.wordpress.android.ui.posts.FeaturedImageHelper.EnqueueFeaturedImageResult
-+import org.wordpress.android.ui.posts.bulk.BulkDownloadsScanner
-+import org.wordpress.android.ui.posts.bulk.BulkPhotoCandidate
 +import org.wordpress.android.ui.prefs.DeshRajPrefs
 +import org.wordpress.android.ui.uploads.UploadServiceFacade
 +import org.wordpress.android.util.AppLog
@@ -2555,10 +2413,7 @@ index 00000000..e99b737c
 + * 1. Number: the post's meta block carried "number: N" and SmartCopy
 + *    wrote just "#N" in the photo's comment (the slug no longer goes
 + *    in the comment). The number is remembered per post when the meta
-+ *    block is stripped (see DeshRajPrefs.recordPostNumber), and this
-+ *    pairing always works — whether the Bulk Publish toggle is ON or
-+ *    OFF. The toggle only shows/hides the Bulk Publish entries; it
-+ *    never switches number pairing off.
++ *    block is stripped (see DeshRajPrefs.recordPostNumber).
 + * 2. File name: Desh names the photo after the post slug — with spaces
 + *    instead of hyphens, e.g. "Allahabad High Court UPESSC Result.jpg".
 + *    The match is case-insensitive and separator-insensitive, so
@@ -2592,9 +2447,8 @@ index 00000000..e99b737c
 +        if (postModel.hasFeaturedImage()) return false
 +        if (!deshRajPrefs.isAutoFeaturedImageEnabled()) return false
 +        val slug = postModel.slug
-+        // Number pairing is independent of the Bulk Publish toggle:
-+        // a post whose meta carried "number: N" pairs with the "#N"
-+        // photo even when Bulk Publish is OFF, and even with no slug.
++        // A post whose meta carried "number: N" pairs with the "#N"
++        // photo even with no slug yet.
 +        val number = deshRajPrefs.getPostNumber(postModel.id)
 +        if (slug.isNullOrBlank() && number == null) return false
 +        if (!hasMediaPermission()) {
@@ -2605,7 +2459,7 @@ index 00000000..e99b737c
 +            return false
 +        }
 +        // Number first, then slug file name, then the older comment
-+        // slug — the same order Bulk Publish pairs photos in.
++        // slug.
 +        val photos = listDownloadsPhotos()
 +        val photo = findByNumber(photos, number)
 +            ?: slug.takeIf { it.isNotBlank() }?.let { findByFileName(photos, it) }
@@ -2635,17 +2489,23 @@ index 00000000..e99b737c
 +            PackageManager.PERMISSION_GRANTED
 +    }
 +
-+    // Newest Downloads photo whose comment carries this post's batch
-+    // number ("#3"). SmartCopy writes only the number in the comment
-+    // now; an older "slug #3" comment pairs by its number too. This
-+    // runs whether the Bulk Publish toggle is ON or OFF.
++    // Newest Downloads photo whose comment carries this post's number
++    // ("#3"). SmartCopy writes only the number in the comment now; an
++    // older "slug #3" comment pairs by its number too.
 +    private fun findByNumber(photos: List<PhotoCandidate>, number: Int?): PhotoCandidate? {
 +        if (number == null) return null
 +        return photos.firstOrNull { photo ->
 +            exifTagValues(photo.uri).any { value ->
-+                BulkPhotoCandidate.parseComment(value).second == number
++                commentNumber(value) == number
 +            }
 +        }
++    }
++
++    // The last "#N" in a photo comment value, or null when there is
++    // none. "#3" -> 3; "himachal-barfbari #3" -> 3; a plain slug -> null.
++    private fun commentNumber(value: String): Int? {
++        val last = NUMBER_IN_COMMENT.findAll(value).lastOrNull() ?: return null
++        return last.groupValues[1].toIntOrNull()?.takeIf { it > 0 }
 +    }
 +
 +    // Newest Downloads photo whose file name matches the slug (slug
@@ -2670,10 +2530,11 @@ index 00000000..e99b737c
 +
 +    // Photo comment values: EXIF Description, then UserComment, plus
 +    // the raw JPEG COM comment segment — the "#N" number (or an older
-+    // comment slug) is found whichever field the tool wrote.
++    // comment slug) is found whichever field the tool wrote. SmartCopy
++    // writes the number in the JPEG COM segment.
 +    private fun exifTagValues(uri: Uri): List<String> {
 +        return try {
-+            appContext.contentResolver.openInputStream(uri)?.use { input ->
++            openPhotoInput(uri)?.use { input ->
 +                val bytes = ByteArray(MAX_COMMENT_SCAN_BYTES)
 +                var total = 0
 +                while (total < bytes.size) {
@@ -2692,7 +2553,7 @@ index 00000000..e99b737c
 +                    AppLog.e(AppLog.T.MEDIA, "AutoFeaturedImage: EXIF read failed", e)
 +                    emptyList()
 +                }
-+                exifValues + listOfNotNull(BulkDownloadsScanner.jpegComComment(header))
++                exifValues + listOfNotNull(jpegComComment(header))
 +            } ?: emptyList()
 +        } catch (e: Exception) {
 +            // Not every image carries readable EXIF (PNG, WebP, corrupt
@@ -2700,6 +2561,67 @@ index 00000000..e99b737c
 +            AppLog.e(AppLog.T.MEDIA, "AutoFeaturedImage: EXIF read failed for $uri", e)
 +            emptyList()
 +        }
++    }
++
++    // Opens the photo's original bytes. Without ACCESS_MEDIA_LOCATION,
++    // Android hands apps a redacted copy of MediaStore photos with
++    // metadata stripped — which can take the SmartCopy "#N" comment
++    // with it, so the photo never pairs. setRequireOriginal asks for
++    // the untouched file (the permission is already in the manifest);
++    // if it is not granted, opening the original throws and we fall
++    // back to the plain URI, exactly as before.
++    private fun openPhotoInput(uri: Uri): java.io.InputStream? {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            try {
++                val original = MediaStore.setRequireOriginal(uri)
++                appContext.contentResolver.openInputStream(original)?.let {
++                    return it
++                }
++            } catch (e: Exception) {
++                AppLog.w(
++                    AppLog.T.MEDIA,
++                    "AutoFeaturedImage: original photo read unavailable, using plain URI"
++                )
++            }
++        }
++        return appContext.contentResolver.openInputStream(uri)
++    }
++
++    // Reads the JPEG COM (comment) segment, if present. Only the
++    // header segments before the image data (SOS) are scanned, with a
++    // hard size cap on the bytes passed in.
++    private fun jpegComComment(bytes: ByteArray): String? {
++        if (bytes.size < 4) return null
++        // JPEG starts with SOI (FF D8).
++        if (bytes[0] != 0xFF.toByte() || bytes[1] != 0xD8.toByte()) return null
++        var offset = 2
++        while (offset + 4 <= bytes.size) {
++            if (bytes[offset] != 0xFF.toByte()) return null
++            val marker = bytes[offset + 1].toInt() and 0xFF
++            // SOS (FF DA): image data begins, no more header segments.
++            // EOI (FF D9) and standalone markers carry no length.
++            if (marker == 0xDA || marker == 0xD9) return null
++            if (marker == 0x01 || marker in 0xD0..0xD8) {
++                offset += 2
++                continue
++            }
++            val segmentLength = ((bytes[offset + 2].toInt() and 0xFF) shl 8) or
++                (bytes[offset + 3].toInt() and 0xFF)
++            if (segmentLength < 2) return null
++            val dataStart = offset + 4
++            val dataEnd = offset + 2 + segmentLength
++            if (dataEnd > bytes.size) return null
++            if (marker == 0xFE) {
++                // COM segment: the comment text itself.
++                return String(bytes, dataStart, dataEnd - dataStart, Charsets.UTF_8)
++                    .trim()
++                    .trim('\u0000')
++                    .trim()
++                    .takeIf { it.isNotEmpty() }
++            }
++            offset = dataEnd
++        }
++        return null
 +    }
 +
 +    // All images in the Download folder, newest first.
@@ -2716,8 +2638,15 @@ index 00000000..e99b737c
 +        val selection: String
 +        val selectionArgs: Array<String>
 +        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-+            selection = "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?"
-+            selectionArgs = arrayOf("Download/%")
++            // RELATIVE_PATH for the Download folder itself is
++            // "Download/" on most phones, but some OEMs report
++            // "Download" or "Downloads/..." — accept every form so
++            // SmartCopy photos are never missed by the scan.
++            selection = "(${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?" +
++                " OR ${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?" +
++                " OR ${MediaStore.Images.Media.RELATIVE_PATH} = ?" +
++                " OR ${MediaStore.Images.Media.RELATIVE_PATH} = ?)"
++            selectionArgs = arrayOf("Download/%", "Downloads/%", "Download", "Downloads")
 +        } else {
 +            selection = "${MediaStore.Images.Media.DATA} LIKE ?"
 +            selectionArgs = arrayOf("%/Download/%")
@@ -2771,6 +2700,7 @@ index 00000000..e99b737c
 +        // EXIF and COM segments live in the JPEG header; 256 KB is
 +        // far more than any header needs.
 +        private const val MAX_COMMENT_SCAN_BYTES = 256 * 1024
++        private val NUMBER_IN_COMMENT = Regex("#\\s*(\\d{1,4})\\b")
 +    }
 +}
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/EditPostActivity.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/EditPostActivity.kt
@@ -2904,10 +2834,10 @@ index 777a82eb..8f0c65b9 100644
                      @Override
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/PostMetaParser.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostMetaParser.kt
 new file mode 100644
-index 00000000..b18affff
+index 00000000..6cba9555
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostMetaParser.kt
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,232 @@
 +package org.wordpress.android.ui.posts
 +
 +/**
@@ -2935,19 +2865,16 @@ index 00000000..b18affff
 + * Tags are always English, categories must match an existing site
 + * category name exactly (Himachal, Uttar Pradesh, World).
 + *
-+ * Two more optional lines are understood, mainly for Bulk Publish:
-+ * "number: 3" — the batch number that pairs this post with the photo
-+ * whose comment carries "#3" (see BulkPublishParser/BulkPhotoMatcher);
-+ * and "title: ..." — the post title, used when the article itself does
-+ * not start with one. Both lines live inside the meta block, so they
-+ * are stripped with it and never show in the published post.
++ * One more optional line is understood: "number: 3" — the number that
++ * pairs this post with the photo whose comment carries "#3" (see
++ * AutoFeaturedImageUseCase). The line lives inside the meta block, so
++ * it is stripped with it and never shows in the published post.
 + */
 +data class PostMeta(
 +    val slug: String? = null,
 +    val tags: List<String> = emptyList(),
 +    val categories: List<String> = emptyList(),
-+    val number: Int? = null,
-+    val title: String? = null
++    val number: Int? = null
 +)
 +
 +data class ParsedPostMeta(val meta: PostMeta, val cleanedContent: String, val warnings: List<String> = emptyList())
@@ -2967,7 +2894,7 @@ index 00000000..b18affff
 +    // line, so an ordinary "---" divider in the body cannot match.
 +    private val gutenbergFrontmatter = Regex(
 +        "(?:<p>\\s*---\\s*</p>\\s*)" +
-+            "((?:<p>\\s*(?:slug|tags?|categor(?:y|ies)|number|title)\\s*:.*?</p>\\s*)+)" +
++            "((?:<p>\\s*(?:slug|tags?|categor(?:y|ies)|number)\\s*:.*?</p>\\s*)+)" +
 +            "(?:<p>\\s*---\\s*</p>\\s*)?",
 +        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
 +    )
@@ -2997,17 +2924,17 @@ index 00000000..b18affff
 +        "desh\\s+raj\\s+meta\\s*" +
 +            "(?:(?:</p>\\s*<p>|<br\\s*/?>|\\r?\\n)\\s*)?" +
 +            "(" +
-+            "(?:slug|tags?|categor(?:y|ies)|number|title)\\s*:[^<\\n]*" +
++            "(?:slug|tags?|categor(?:y|ies)|number)\\s*:[^<\\n]*" +
 +            "(?:" +
 +            "\\s*(?:</p>\\s*<p>|<br\\s*/?>|\\r?\\n)\\s*" +
-+            "(?:slug|tags?|categor(?:y|ies)|number|title)\\s*:[^<\\n]*" +
++            "(?:slug|tags?|categor(?:y|ies)|number)\\s*:[^<\\n]*" +
 +            ")*" +
 +            ")",
 +        setOf(RegexOption.IGNORE_CASE)
 +    )
 +    // Single-line form: "slug: x tags: a, b categories: c" on one line.
 +    private val singleLineFields = Regex(
-+        "(slug|tags?|categor(?:y|ies)|number|title)\\s*:\\s*(.+?)(?=\\s+(?:slug|tags?|categor(?:y|ies)|number|title)\\s*:|$)",
++        "(slug|tags?|categor(?:y|ies)|number)\\s*:\\s*(.+?)(?=\\s+(?:slug|tags?|categor(?:y|ies)|number)\\s*:|$)",
 +        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
 +    )
 +
@@ -3072,7 +2999,6 @@ index 00000000..b18affff
 +        val tags = mutableListOf<String>()
 +        val categories = mutableListOf<String>()
 +        var number: Int? = null
-+        var title: String? = null
 +        val warnings = mutableListOf<String>()
 +        // Single-line form (Markdown comment / one-line HTML comment):
 +        // split "slug: x tags: a, b categories: c" by field name, not by line.
@@ -3087,11 +3013,10 @@ index 00000000..b18affff
 +                    "tags", "tag" -> tags += splitList(value)
 +                    "categories", "category" -> categories += splitList(value)
 +                    "number" -> number = parseNumber(value)
-+                    "title" -> if (value.isNotEmpty()) title = value
 +                }
 +            }
 +            return ParsedPostMeta(
-+                PostMeta(slug, tags, categories, number, title),
++                PostMeta(slug, tags, categories, number),
 +                cleanedContent,
 +                warnings
 +            )
@@ -3120,22 +3045,22 @@ index 00000000..b18affff
 +                "tags", "tag" -> tags += splitList(value)
 +                "categories", "category" -> categories += splitList(value)
 +                "number" -> number = parseNumber(value)
-+                "title" -> if (value.isNotEmpty()) title = value
 +                else -> warnings.add("Unknown meta key: $key")
 +            }
 +        }
 +        return ParsedPostMeta(
-+            PostMeta(slug, tags, categories, number, title),
++            PostMeta(slug, tags, categories, number),
 +            cleanedContent,
 +            warnings
 +        )
 +    }
 +
-+    // "number: 3" is the Bulk Publish batch number. "#3" is accepted
-+    // too, matching how the number is written in the photo comment.
-+    // Anything that is not a positive whole number is ignored (the
-+    // post then simply has no number and is flagged on the check
-+    // screen instead of crashing or pairing with the wrong photo).
++    // "number: 3" pairs the post with the photo whose comment carries
++    // "#3". "#3" is accepted too, matching how the number is written
++    // in the photo comment. Anything that is not a positive whole
++    // number is ignored — the post then simply has no number and
++    // auto-attach falls back to the slug, instead of crashing or
++    // pairing with the wrong photo.
 +    private fun parseNumber(value: String): Int? {
 +        val digits = value.trim().removePrefix("#").trim()
 +        val parsed = digits.toIntOrNull() ?: return null
@@ -3349,40 +3274,6 @@ index 63d5fa82..2245ad50 100644
          }
      }
  }
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
-index a9b528ef..f0a5bd6e 100644
---- a/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
-@@ -47,6 +47,8 @@ import org.wordpress.android.ui.posts.BasicFragmentDialog.BasicDialogPositiveCli
- import org.wordpress.android.ui.posts.EditPostSettingsFragment.EditorDataProvider
- import org.wordpress.android.ui.posts.PostListType.SEARCH
- import org.wordpress.android.ui.posts.adapters.AuthorSelectionAdapter
-+import org.wordpress.android.ui.posts.bulk.BulkPublishActivity
-+import org.wordpress.android.ui.prefs.DeshRajPrefs
- import org.wordpress.android.ui.posts.prepublishing.PrepublishingBottomSheetFragment
- import org.wordpress.android.ui.posts.prepublishing.PrepublishingBottomSheetFragment.Companion.newInstance
- import org.wordpress.android.ui.posts.prepublishing.home.PublishPost
-@@ -460,6 +462,10 @@ class PostsListActivity : BaseAppCompatActivity(),
-             return true
-         } else if (item.itemId == R.id.author_filter_menu_item) {
-             return true
-+        } else if (item.itemId == R.id.bulk_publish_menu_item) {
-+            // Right News: Bulk Publish for the selected site.
-+            BulkPublishActivity.start(this, site)
-+            return true
-         }
-         return super.onOptionsItemSelected(item)
-     }
-@@ -467,6 +473,9 @@ class PostsListActivity : BaseAppCompatActivity(),
-     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-         super.onCreateOptionsMenu(menu)
-         menuInflater.inflate(R.menu.posts_and_pages_list_menu, menu)
-+        // Right News: Bulk Publish entry follows its toggle.
-+        menu.findItem(R.id.bulk_publish_menu_item)?.isVisible =
-+            DeshRajPrefs.isBulkPublishEnabled(this)
-         authorFilterMenuItem = menu.findItem(R.id.author_filter_menu_item)
-         searchActionButton = menu.findItem(R.id.toggle_search)
- 
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/SelectCategoriesActivity.java b/WordPress/src/main/java/org/wordpress/android/ui/posts/SelectCategoriesActivity.java
 index d2f3a33b..afb82e2f 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/posts/SelectCategoriesActivity.java
@@ -3628,1872 +3519,6 @@ index a93ac819..61a75572 100644
                  filterListForCurrentText();
                  break;
          }
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkDownloadsScanner.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkDownloadsScanner.kt
-new file mode 100644
-index 00000000..9b127d54
---- /dev/null
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkDownloadsScanner.kt
-@@ -0,0 +1,202 @@
-+package org.wordpress.android.ui.posts.bulk
-+
-+import android.Manifest
-+import android.content.ContentUris
-+import android.content.Context
-+import android.content.pm.PackageManager
-+import android.net.Uri
-+import android.os.Build
-+import android.provider.MediaStore
-+import androidx.core.content.ContextCompat
-+import androidx.exifinterface.media.ExifInterface
-+import dagger.hilt.android.qualifiers.ApplicationContext
-+import org.wordpress.android.util.AppLog
-+import java.io.InputStream
-+import javax.inject.Inject
-+
-+/**
-+ * Right News: scans the phone's Download folder for Bulk Publish,
-+ * newest first — the same MediaStore query Auto-attach featured image
-+ * uses. Each photo's comment is read the same way too (EXIF
-+ * Description first, then UserComment, where SmartCopy writes
-+ * "slug #N"), plus the raw JPEG COM comment segment as a fallback so
-+ * the pairing number is found whichever field the tool wrote.
-+ */
-+class BulkDownloadsScanner @Inject constructor(
-+    @ApplicationContext private val appContext: Context
-+) {
-+    fun hasMediaPermission(): Boolean {
-+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-+            Manifest.permission.READ_MEDIA_IMAGES
-+        } else {
-+            Manifest.permission.READ_EXTERNAL_STORAGE
-+        }
-+        return ContextCompat.checkSelfPermission(appContext, permission) ==
-+            PackageManager.PERMISSION_GRANTED
-+    }
-+
-+    fun mediaPermission(): String =
-+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-+            Manifest.permission.READ_MEDIA_IMAGES
-+        } else {
-+            Manifest.permission.READ_EXTERNAL_STORAGE
-+        }
-+
-+    /**
-+     * All Downloads images, newest first, with their comment values.
-+     * Reading EXIF for every photo can be slow on a huge Downloads
-+     * folder, so call this off the main thread. [limit] caps the scan
-+     * to the newest photos — a bulk batch's photos were just
-+     * downloaded, so they are at the top.
-+     */
-+    fun scanDownloads(limit: Int = DEFAULT_SCAN_LIMIT): List<BulkPhotoCandidate> {
-+        val photos = listDownloadsPhotos(limit)
-+        return photos.map { photo ->
-+            photo.copy(commentValues = commentValues(Uri.parse(photo.uriString)))
-+        }
-+    }
-+
-+    private fun listDownloadsPhotos(limit: Int): List<BulkPhotoCandidate> {
-+        val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-+        val projection = arrayOf(
-+            MediaStore.Images.Media._ID,
-+            MediaStore.Images.Media.DISPLAY_NAME,
-+            MediaStore.Images.Media.MIME_TYPE,
-+            MediaStore.Images.Media.DATE_ADDED
-+        )
-+        // Downloads folder only. RELATIVE_PATH needs API 29+; below
-+        // that, fall back to matching the file path (same as
-+        // AutoFeaturedImageUseCase).
-+        val selection: String
-+        val selectionArgs: Array<String>
-+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-+            selection = "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?"
-+            selectionArgs = arrayOf("Download/%")
-+        } else {
-+            selection = "${MediaStore.Images.Media.DATA} LIKE ?"
-+            selectionArgs = arrayOf("%/Download/%")
-+        }
-+        val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
-+        val photos = mutableListOf<BulkPhotoCandidate>()
-+        try {
-+            appContext.contentResolver.query(
-+                collection, projection, selection, selectionArgs, sortOrder
-+            )?.use { cursor ->
-+                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-+                val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
-+                val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
-+                val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
-+                while (cursor.moveToNext() && photos.size < limit) {
-+                    val displayName = cursor.getString(nameCol) ?: continue
-+                    val id = cursor.getLong(idCol)
-+                    photos.add(
-+                        BulkPhotoCandidate(
-+                            id = id,
-+                            uriString = ContentUris.withAppendedId(collection, id).toString(),
-+                            displayName = displayName,
-+                            mimeType = cursor.getString(mimeCol),
-+                            commentValues = emptyList(),
-+                            dateAddedSeconds = cursor.getLong(dateCol)
-+                        )
-+                    )
-+                }
-+            }
-+        } catch (e: Exception) {
-+            AppLog.e(AppLog.T.MEDIA, "BulkPublish: Downloads query failed", e)
-+            return emptyList()
-+        }
-+        return photos
-+    }
-+
-+    private fun commentValues(uri: Uri): List<String> {
-+        val values = mutableListOf<String>()
-+        try {
-+            appContext.contentResolver.openInputStream(uri)?.use { input ->
-+                val bytes = input.readBytesUpTo(MAX_COMMENT_SCAN_BYTES)
-+                values.addAll(exifCommentValues(bytes))
-+                jpegComComment(bytes)?.let { values.add(it) }
-+            }
-+        } catch (e: Exception) {
-+            // Not every image carries readable EXIF (PNG, WebP, corrupt
-+            // file) — such a photo simply has no comment and can only
-+            // match by file name.
-+            AppLog.e(AppLog.T.MEDIA, "BulkPublish: comment read failed for $uri", e)
-+        }
-+        return values.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-+    }
-+
-+    private fun exifCommentValues(bytes: ByteArray): List<String> {
-+        return try {
-+            val exif = ExifInterface(bytes.inputStream())
-+            listOfNotNull(
-+                exif.getAttribute(ExifInterface.TAG_IMAGE_DESCRIPTION),
-+                exif.getAttribute(ExifInterface.TAG_USER_COMMENT)
-+            )
-+        } catch (e: Exception) {
-+            AppLog.e(AppLog.T.MEDIA, "BulkPublish: EXIF read failed", e)
-+            emptyList()
-+        }
-+    }
-+
-+    private fun InputStream.readBytesUpTo(maxBytes: Int): ByteArray {
-+        val buffer = ByteArray(maxBytes)
-+        var total = 0
-+        while (total < maxBytes) {
-+            val read = read(buffer, total, maxBytes - total)
-+            if (read < 0) break
-+            total += read
-+        }
-+        return buffer.copyOf(total)
-+    }
-+
-+    companion object {
-+        const val DEFAULT_SCAN_LIMIT = 300
-+
-+        // EXIF and COM segments live in the JPEG header; 256 KB is
-+        // far more than any header needs and keeps the scan fast.
-+        private const val MAX_COMMENT_SCAN_BYTES = 256 * 1024
-+
-+        /**
-+         * Reads the JPEG COM (comment) segment, if present. The
-+         * pairing number may live here instead of EXIF depending on
-+         * the tool that wrote the file, so both are checked — in
-+         * Bulk Publish and in single-post auto-attach alike. Only
-+         * the header segments before the image data (SOS) are
-+         * scanned, with a hard size cap on the bytes passed in.
-+         */
-+        fun jpegComComment(bytes: ByteArray): String? {
-+            if (bytes.size < 4) return null
-+            // JPEG starts with SOI (FF D8).
-+            if (bytes[0] != 0xFF.toByte() || bytes[1] != 0xD8.toByte()) return null
-+            var offset = 2
-+            while (offset + 4 <= bytes.size) {
-+                if (bytes[offset] != 0xFF.toByte()) return null
-+                val marker = bytes[offset + 1].toInt() and 0xFF
-+                // SOS (FF DA): image data begins, no more header
-+                // segments. EOI (FF D9) and standalone markers carry
-+                // no length.
-+                if (marker == 0xDA || marker == 0xD9) return null
-+                if (marker == 0x01 || marker in 0xD0..0xD8) {
-+                    offset += 2
-+                    continue
-+                }
-+                val segmentLength = ((bytes[offset + 2].toInt() and 0xFF) shl 8) or
-+                    (bytes[offset + 3].toInt() and 0xFF)
-+                if (segmentLength < 2) return null
-+                val dataStart = offset + 4
-+                val dataEnd = offset + 2 + segmentLength
-+                if (dataEnd > bytes.size) return null
-+                if (marker == 0xFE) {
-+                    // COM segment: the comment text itself.
-+                    return String(bytes, dataStart, dataEnd - dataStart, Charsets.UTF_8)
-+                        .trim()
-+                        .trim('\u0000')
-+                        .trim()
-+                        .takeIf { it.isNotEmpty() }
-+                }
-+                offset = dataEnd
-+            }
-+            return null
-+        }
-+    }
-+}
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPhotoMatcher.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPhotoMatcher.kt
-new file mode 100644
-index 00000000..f12ba524
---- /dev/null
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPhotoMatcher.kt
-@@ -0,0 +1,268 @@
-+package org.wordpress.android.ui.posts.bulk
-+
-+/**
-+ * Right News: Bulk Publish photo pairing.
-+ *
-+ * SmartCopy writes only the pairing number into each downloaded
-+ * photo's comment — just "#3", no slug. The matching post carries
-+ * "number: 3" in its
-+ * Desh Raj Meta block. Pairing order per post:
-+ *
-+ * 1. Number match — a Downloads photo whose comment number equals the
-+ *    post number (newest first). Several photos with the same number
-+ *    are flagged: the newest is preselected, but the post does not
-+ *    publish until Desh confirms/changes the photo on the check
-+ *    screen, so a wrong photo never goes live silently.
-+ * 2. Slug match — only when no number match claimed a photo: file
-+ *    name (slug words separated by spaces) or comment slug, the same
-+ *    two ways Auto-attach featured image matches, newest first.
-+ *
-+ * One photo is never assigned to two posts.
-+ */
-+data class BulkPhotoCandidate(
-+    val id: Long,
-+    val uriString: String,
-+    val displayName: String,
-+    val mimeType: String?,
-+    val commentValues: List<String>,
-+    val dateAddedSeconds: Long
-+) {
-+    /** Batch numbers found in the photo comment, e.g. "#3" -> 3. */
-+    val numbers: Set<Int>
-+        get() = commentValues.mapNotNull { parseComment(it).second }.toSet()
-+
-+    /** Slug parts of older photo comments, e.g. "himachal-barfbari #3". */
-+    val commentSlugs: List<String>
-+        get() = commentValues.map { parseComment(it).first }
-+            .filter { it.isNotEmpty() }
-+
-+    companion object {
-+        private val NUMBER_IN_COMMENT = Regex("#\\s*(\\d{1,4})\\b")
-+
-+        /**
-+         * Splits a photo comment into (slugPart, number). The number
-+         * is the last "#N" in the value; the slug part is whatever
-+         * remains around it. "himachal-barfbari #3" -> ("himachal-
-+         * barfbari", 3); "#3" -> ("", 3); a plain slug -> (slug, null).
-+         */
-+        fun parseComment(value: String): Pair<String, Int?> {
-+            val matches = NUMBER_IN_COMMENT.findAll(value).toList()
-+            val last = matches.lastOrNull()
-+                ?: return value.trim() to null
-+            val number = last.groupValues[1].toIntOrNull()
-+                ?.takeIf { it > 0 }
-+            val slugPart = value.removeRange(last.range)
-+                .trim()
-+                .trim('-', '_', ' ', ',')
-+                .trim()
-+            return slugPart to number
-+        }
-+    }
-+}
-+
-+enum class BulkPhotoMatchType {
-+    NUMBER,
-+    SLUG,
-+    MANUAL,
-+    NONE
-+}
-+
-+data class BulkPhotoAssignment(
-+    val photo: BulkPhotoCandidate?,
-+    val matchType: BulkPhotoMatchType,
-+    /** All photos carrying this post's number, newest first. */
-+    val duplicateNumberPhotos: List<BulkPhotoCandidate> = emptyList()
-+)
-+
-+object BulkPhotoMatcher {
-+    /**
-+     * Pairs every draft with a photo. [photos] must be newest first
-+     * (the Downloads scan order). Number matches for all posts are
-+     * claimed before any slug match, so a slug match can never steal
-+     * a photo that belongs to another post by number.
-+     */
-+    fun match(
-+        drafts: List<BulkPostDraft>,
-+        photos: List<BulkPhotoCandidate>
-+    ): List<BulkPhotoAssignment> {
-+        val claimedPhotoIds = mutableSetOf<Long>()
-+        val assignments = arrayOfNulls<BulkPhotoAssignment>(drafts.size)
-+        // Pass 1: number matches.
-+        drafts.forEachIndexed { position, draft ->
-+            val number = draft.meta.number ?: return@forEachIndexed
-+            val candidates = photos.filter { number in it.numbers }
-+            if (candidates.isEmpty()) return@forEachIndexed
-+            val chosen = candidates.firstOrNull { it.id !in claimedPhotoIds }
-+            if (chosen != null) {
-+                claimedPhotoIds.add(chosen.id)
-+                assignments[position] = BulkPhotoAssignment(
-+                    photo = chosen,
-+                    matchType = BulkPhotoMatchType.NUMBER,
-+                    duplicateNumberPhotos = if (candidates.size > 1) candidates else emptyList()
-+                )
-+            } else {
-+                // Every photo with this number is already claimed by an
-+                // earlier post (duplicate post number): leave unassigned
-+                // and flagged, Desh picks a photo manually.
-+                assignments[position] = BulkPhotoAssignment(
-+                    photo = null,
-+                    matchType = BulkPhotoMatchType.NONE,
-+                    duplicateNumberPhotos = candidates
-+                )
-+            }
-+        }
-+        // Pass 2: slug matches for posts still without a photo.
-+        drafts.forEachIndexed { position, draft ->
-+            if (assignments[position]?.photo != null) return@forEachIndexed
-+            val slug = draft.meta.slug ?: return@forEachIndexed
-+            val chosen = photos.firstOrNull { photo ->
-+                photo.id !in claimedPhotoIds && matchesSlug(photo, slug)
-+            } ?: return@forEachIndexed
-+            claimedPhotoIds.add(chosen.id)
-+            val previous = assignments[position]
-+            assignments[position] = BulkPhotoAssignment(
-+                photo = chosen,
-+                matchType = BulkPhotoMatchType.SLUG,
-+                duplicateNumberPhotos = previous?.duplicateNumberPhotos ?: emptyList()
-+            )
-+        }
-+        return assignments.map { assignment ->
-+            assignment ?: BulkPhotoAssignment(null, BulkPhotoMatchType.NONE)
-+        }
-+    }
-+
-+    /** Same slug matching as Auto-attach: file name, then comment slug. */
-+    fun matchesSlug(photo: BulkPhotoCandidate, slug: String): Boolean {
-+        val expectedWords = wordsOf(slug)
-+        if (expectedWords.isEmpty()) return false
-+        if (wordsOf(stripExtension(photo.displayName)) == expectedWords) return true
-+        return photo.commentSlugs.any { wordsOf(it) == expectedWords }
-+    }
-+
-+    internal fun wordsOf(name: String): List<String> =
-+        name.lowercase()
-+            .split(Regex("[^a-z0-9]+"))
-+            .filter { it.isNotEmpty() }
-+
-+    internal fun stripExtension(displayName: String): String {
-+        val dot = displayName.lastIndexOf('.')
-+        val base = if (dot > 0) displayName.substring(0, dot) else displayName
-+        // "Shimla Snowfall (1)" is a repeat download of "Shimla Snowfall".
-+        return base.replace(Regex("\\s*\\(\\d+\\)$"), "")
-+    }
-+}
-+
-+/**
-+ * One problem (or warning) on the Bulk Publish check screen. Blockers
-+ * skip the post — the rest of the batch still publishes; warnings are
-+ * shown but do not stop the post.
-+ */
-+enum class BulkPostIssue(val isBlocker: Boolean) {
-+    NO_TITLE(true),
-+    NO_CONTENT(true),
-+    NO_SLUG(true),
-+    NO_TAGS(true),
-+    NO_CATEGORIES(true),
-+    CATEGORY_NOT_FOUND(true),
-+    NO_PHOTO(true),
-+    DUPLICATE_PHOTO_NEEDS_CONFIRM(true),
-+    DUPLICATE_NUMBER(true),
-+    NO_NUMBER(false),
-+    CATEGORY_PARTIALLY_NOT_FOUND(false),
-+    TAGS_MISSING_WARNING(false),
-+    CATEGORIES_MISSING_WARNING(false)
-+}
-+
-+data class BulkPostValidation(
-+    val issues: List<BulkPostIssue>,
-+    val missingCategoryNames: List<String> = emptyList()
-+) {
-+    val canPublish: Boolean
-+        get() = issues.none { it.isBlocker }
-+}
-+
-+object BulkPublishValidator {
-+    /**
-+     * Validates one draft for the check screen.
-+     *
-+     * @param siteCategoryNamesLowercase existing site category names
-+     * (and slugs), lowercased; empty means "not loaded", in which case
-+     * category existence is not judged here (ApplyPostMetaUseCase
-+     * still reports unknown categories at publish time).
-+     * @param duplicatePostNumbers batch numbers used by more than one
-+     * post in this paste.
-+     * @param photoConfirmed true once Desh has picked/confirmed this
-+     * post's photo in the chooser, resolving duplicate warnings.
-+     * @param requireAllFields the "Require all fields to publish"
-+     * setting: when ON, tags and categories are blockers like in the
-+     * prepublishing sheet; when OFF they are warnings only. Title,
-+     * content, slug and photo are always required in bulk, because a
-+     * bulk post cannot be fixed in the editor mid-run.
-+     */
-+    fun validate(
-+        draft: BulkPostDraft,
-+        assignment: BulkPhotoAssignment,
-+        siteCategoryNamesLowercase: Set<String>,
-+        duplicatePostNumbers: Set<Int>,
-+        photoConfirmed: Boolean,
-+        requireAllFields: Boolean
-+    ): BulkPostValidation {
-+        val issues = mutableListOf<BulkPostIssue>()
-+        if (draft.title.isBlank()) issues.add(BulkPostIssue.NO_TITLE)
-+        if (draft.contentHtml.isBlank()) issues.add(BulkPostIssue.NO_CONTENT)
-+        if (draft.meta.slug.isNullOrBlank()) issues.add(BulkPostIssue.NO_SLUG)
-+        if (draft.meta.tags.isEmpty()) {
-+            issues.add(
-+                if (requireAllFields) {
-+                    BulkPostIssue.NO_TAGS
-+                } else {
-+                    BulkPostIssue.TAGS_MISSING_WARNING
-+                }
-+            )
-+        }
-+        val missingCategories = if (siteCategoryNamesLowercase.isEmpty()) {
-+            emptyList()
-+        } else {
-+            draft.meta.categories.filter { name ->
-+                name.trim().lowercase() !in siteCategoryNamesLowercase &&
-+                    name.trim().lowercase().replace(" ", "-") !in siteCategoryNamesLowercase
-+            }
-+        }
-+        if (draft.meta.categories.isEmpty()) {
-+            issues.add(
-+                if (requireAllFields) {
-+                    BulkPostIssue.NO_CATEGORIES
-+                } else {
-+                    BulkPostIssue.CATEGORIES_MISSING_WARNING
-+                }
-+            )
-+        } else if (missingCategories.size == draft.meta.categories.size) {
-+            // No listed category exists on the site: the post would go
-+            // live uncategorised, so it is skipped for Desh to fix.
-+            issues.add(BulkPostIssue.CATEGORY_NOT_FOUND)
-+        } else if (missingCategories.isNotEmpty()) {
-+            // Some categories exist, some do not: publish with the
-+            // existing ones and warn, like the editor flow does.
-+            issues.add(BulkPostIssue.CATEGORY_PARTIALLY_NOT_FOUND)
-+        }
-+        val number = draft.meta.number
-+        if (number == null) {
-+            issues.add(BulkPostIssue.NO_NUMBER)
-+        } else if (number in duplicatePostNumbers && !photoConfirmed) {
-+            issues.add(BulkPostIssue.DUPLICATE_NUMBER)
-+        }
-+        if (assignment.photo == null) {
-+            issues.add(BulkPostIssue.NO_PHOTO)
-+        } else if (assignment.duplicateNumberPhotos.size > 1 && !photoConfirmed) {
-+            issues.add(BulkPostIssue.DUPLICATE_PHOTO_NEEDS_CONFIRM)
-+        }
-+        return BulkPostValidation(issues, missingCategories)
-+    }
-+
-+    fun duplicateNumbers(drafts: List<BulkPostDraft>): Set<Int> =
-+        drafts.mapNotNull { it.meta.number }
-+            .groupingBy { it }
-+            .eachCount()
-+            .filterValues { it > 1 }
-+            .keys
-+}
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishActivity.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishActivity.kt
-new file mode 100644
-index 00000000..a795c23b
---- /dev/null
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishActivity.kt
-@@ -0,0 +1,760 @@
-+package org.wordpress.android.ui.posts.bulk
-+
-+import android.content.Context
-+import android.content.Intent
-+import android.graphics.Bitmap
-+import android.graphics.BitmapFactory
-+import android.graphics.Matrix
-+import android.net.Uri
-+import android.os.Bundle
-+import android.view.MenuItem
-+import android.widget.Toast
-+import androidx.activity.OnBackPressedCallback
-+import androidx.activity.result.contract.ActivityResultContracts
-+import androidx.appcompat.app.ActionBar
-+import androidx.core.view.isVisible
-+import androidx.exifinterface.media.ExifInterface
-+import androidx.lifecycle.lifecycleScope
-+import androidx.recyclerview.widget.LinearLayoutManager
-+import androidx.recyclerview.widget.RecyclerView
-+import com.google.android.material.dialog.MaterialAlertDialogBuilder
-+import dagger.hilt.android.AndroidEntryPoint
-+import kotlinx.coroutines.CancellationException
-+import kotlinx.coroutines.Dispatchers
-+import kotlinx.coroutines.delay
-+import kotlinx.coroutines.launch
-+import kotlinx.coroutines.withContext
-+import org.wordpress.android.R
-+import org.wordpress.android.WordPress
-+import org.wordpress.android.databinding.BulkPublishActivityBinding
-+import org.wordpress.android.fluxc.Dispatcher
-+import org.wordpress.android.fluxc.generated.PostActionBuilder
-+import org.wordpress.android.fluxc.model.PostModel
-+import org.wordpress.android.fluxc.model.SiteModel
-+import org.wordpress.android.fluxc.model.post.PostStatus
-+import org.wordpress.android.fluxc.store.PostStore
-+import org.wordpress.android.fluxc.store.UploadStore
-+import org.wordpress.android.ui.main.BaseAppCompatActivity
-+import org.wordpress.android.ui.posts.ApplyPostMetaUseCase
-+import org.wordpress.android.ui.posts.FeaturedImageHelper
-+import org.wordpress.android.ui.posts.GetCategoriesUseCase
-+import org.wordpress.android.ui.prefs.DeshRajPrefs
-+import org.wordpress.android.ui.uploads.UploadService
-+import org.wordpress.android.ui.uploads.UploadServiceFacade
-+import org.wordpress.android.ui.uploads.UploadUtilsWrapper
-+import org.wordpress.android.util.AppLog
-+import org.wordpress.android.util.DateTimeUtils
-+import org.wordpress.android.util.extensions.getSerializableExtraCompat
-+import java.text.DateFormat
-+import java.util.Date
-+import javax.inject.Inject
-+
-+/**
-+ * Right News: Bulk Publish.
-+ *
-+ * Screen 1 (paste): Desh pastes one Gemini answer holding many posts,
-+ * separated by "---" and/or their Desh Raj Meta blocks (with a
-+ * "number: N" line each). Screen 2 (check): every post with its
-+ * title, batch number and paired Downloads photo (comment "#N", slug
-+ * match as fallback). Problems are red — missing photo, duplicate
-+ * number photo, missing/incomplete meta — and those posts are skipped
-+ * while the rest publish, so one bad post never blocks the batch.
-+ * Duplicate-number photos preselect the newest but must be confirmed
-+ * in the chooser before that post can go live.
-+ *
-+ * Publishing reuses the editor's own flow per post, one by one:
-+ * create the local post, apply meta through [ApplyPostMetaUseCase],
-+ * queue the featured image through [FeaturedImageHelper], then hand
-+ * the post to UploadService, which uploads the photo first, attaches
-+ * it as featured image and pushes the post. Scheduling sets the
-+ * future date + SCHEDULED status and pushes to WordPress, so posts
-+ * publish at their time even if the phone is off. A failed post is
-+ * marked red with Retry and never stops the rest of the batch.
-+ */
-+@AndroidEntryPoint
-+class BulkPublishActivity : BaseAppCompatActivity() {
-+    @Inject
-+    lateinit var bulkPublishParser: BulkPublishParser
-+
-+    @Inject
-+    lateinit var downloadsScanner: BulkDownloadsScanner
-+
-+    @Inject
-+    lateinit var applyPostMetaUseCase: ApplyPostMetaUseCase
-+
-+    @Inject
-+    lateinit var featuredImageHelper: FeaturedImageHelper
-+
-+    @Inject
-+    lateinit var uploadServiceFacade: UploadServiceFacade
-+
-+    @Inject
-+    lateinit var uploadUtilsWrapper: UploadUtilsWrapper
-+
-+    @Inject
-+    lateinit var postStore: PostStore
-+
-+    @Inject
-+    lateinit var uploadStore: UploadStore
-+
-+    @Inject
-+    lateinit var dispatcher: Dispatcher
-+
-+    @Inject
-+    lateinit var getCategoriesUseCase: GetCategoriesUseCase
-+
-+    @Inject
-+    lateinit var deshRajPrefs: DeshRajPrefs
-+
-+    private lateinit var binding: BulkPublishActivityBinding
-+    private lateinit var site: SiteModel
-+    private val items = mutableListOf<BulkItem>()
-+    private var scannedPhotos: List<BulkPhotoCandidate> = emptyList()
-+    private var siteCategoryNames: Set<String> = emptySet()
-+    private var isRunning = false
-+    private var stopRequested = false
-+    private val thumbnailCache = mutableMapOf<String, Bitmap?>()
-+
-+    private val postsAdapter = BulkPostsAdapter(
-+        onChoosePhoto = { item -> showPhotoChooser(item) },
-+        onRetry = { item -> retryItem(item) },
-+        thumbnailLoader = { uriString, onLoaded -> loadThumbnail(uriString, onLoaded) }
-+    )
-+
-+    private val permissionLauncher = registerForActivityResult(
-+        ActivityResultContracts.RequestPermission()
-+    ) { granted ->
-+        if (granted) {
-+            binding.bulkPermissionButton.isVisible = false
-+            makePosts()
-+        } else {
-+            showPasteError(getString(R.string.bulk_publish_permission_needed))
-+            binding.bulkPermissionButton.isVisible = true
-+        }
-+    }
-+
-+    override fun onCreate(savedInstanceState: Bundle?) {
-+        super.onCreate(savedInstanceState)
-+        binding = BulkPublishActivityBinding.inflate(layoutInflater)
-+        setContentView(binding.root)
-+        setSupportActionBar(binding.toolbarMain)
-+        val actionBar: ActionBar? = supportActionBar
-+        if (actionBar != null) {
-+            actionBar.setHomeButtonEnabled(true)
-+            actionBar.setDisplayHomeAsUpEnabled(true)
-+            actionBar.setTitle(R.string.bulk_publish_title)
-+        }
-+        val siteExtra = intent.getSerializableExtraCompat<SiteModel>(WordPress.SITE)
-+        if (siteExtra == null) {
-+            // start() always passes the site; a missing site means a
-+            // broken launch, so close instead of crashing.
-+            finish()
-+            return
-+        }
-+        site = siteExtra
-+        binding.bulkSiteLabel.text = getString(
-+            R.string.bulk_publish_site_label,
-+            site.name?.takeIf { it.isNotBlank() } ?: site.url.orEmpty()
-+        )
-+        // Refresh the site's categories so the check screen can flag
-+        // meta categories that do not exist on the site.
-+        getCategoriesUseCase.fetchSiteCategories(site)
-+        binding.bulkPostsList.layoutManager = LinearLayoutManager(this)
-+        binding.bulkPostsList.adapter = postsAdapter
-+        binding.bulkMakePostsButton.setOnClickListener { onMakePostsClicked() }
-+        binding.bulkPermissionButton.setOnClickListener {
-+            permissionLauncher.launch(downloadsScanner.mediaPermission())
-+        }
-+        binding.bulkPublishButton.setOnClickListener { confirmAndRun(BulkRunMode.PUBLISH) }
-+        binding.bulkScheduleButton.setOnClickListener { confirmAndRun(BulkRunMode.SCHEDULE) }
-+        binding.bulkStopButton.setOnClickListener { stopRequested = true }
-+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-+            override fun handleOnBackPressed() {
-+                when {
-+                    isRunning -> Toast.makeText(
-+                        this@BulkPublishActivity,
-+                        R.string.bulk_publish_running_wait,
-+                        Toast.LENGTH_SHORT
-+                    ).show()
-+                    binding.bulkCheckLayout.isVisible -> showPasteScreen()
-+                    else -> {
-+                        isEnabled = false
-+                        onBackPressedDispatcher.onBackPressed()
-+                    }
-+                }
-+            }
-+        })
-+    }
-+
-+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-+        if (item.itemId == android.R.id.home) {
-+            onBackPressedDispatcher.onBackPressed()
-+            return true
-+        }
-+        return super.onOptionsItemSelected(item)
-+    }
-+
-+    // ------------------------------------------------------------ paste
-+
-+    private fun onMakePostsClicked() {
-+        if (binding.bulkPasteInput.text.isNullOrBlank()) {
-+            showPasteError(getString(R.string.bulk_publish_paste_empty))
-+            return
-+        }
-+        if (!downloadsScanner.hasMediaPermission()) {
-+            permissionLauncher.launch(downloadsScanner.mediaPermission())
-+            return
-+        }
-+        makePosts()
-+    }
-+
-+    private fun makePosts() {
-+        val text = binding.bulkPasteInput.text?.toString().orEmpty()
-+        if (text.isBlank()) {
-+            showPasteError(getString(R.string.bulk_publish_paste_empty))
-+            return
-+        }
-+        binding.bulkPasteError.isVisible = false
-+        binding.bulkPasteLoading.isVisible = true
-+        binding.bulkMakePostsButton.isEnabled = false
-+        lifecycleScope.launch {
-+            try {
-+                val result = withContext(Dispatchers.IO) {
-+                    val drafts = bulkPublishParser.parseBatch(text)
-+                    val photos = downloadsScanner.scanDownloads()
-+                    val assignments = BulkPhotoMatcher.match(drafts, photos)
-+                    val categories = getCategoriesUseCase.getCategoriesForSite(site)
-+                        .flatMap { term ->
-+                            listOfNotNull(
-+                                term.name.trim().lowercase(),
-+                                term.slug?.trim()?.lowercase()
-+                            )
-+                        }
-+                        .toSet()
-+                    Triple(drafts, photos, assignments) to categories
-+                }
-+                val (drafts, photos, assignments) = result.first
-+                siteCategoryNames = result.second
-+                scannedPhotos = photos
-+                if (drafts.isEmpty()) {
-+                    showPasteError(getString(R.string.bulk_publish_no_posts_found))
-+                    return@launch
-+                }
-+                items.clear()
-+                drafts.forEachIndexed { position, draft ->
-+                    items.add(BulkItem(draft, assignments[position]))
-+                }
-+                revalidateAll()
-+                showCheckScreen()
-+            } catch (e: CancellationException) {
-+                throw e
-+            } catch (e: Exception) {
-+                AppLog.e(AppLog.T.POSTS, "BulkPublish: parse/scan failed", e)
-+                showPasteError(getString(R.string.bulk_publish_no_posts_found))
-+            } finally {
-+                binding.bulkPasteLoading.isVisible = false
-+                binding.bulkMakePostsButton.isEnabled = true
-+            }
-+        }
-+    }
-+
-+    private fun showPasteError(message: String) {
-+        binding.bulkPasteError.text = message
-+        binding.bulkPasteError.isVisible = true
-+    }
-+
-+    private fun showPasteScreen() {
-+        binding.bulkCheckLayout.isVisible = false
-+        binding.bulkPasteLayout.isVisible = true
-+    }
-+
-+    private fun showCheckScreen() {
-+        binding.bulkPasteLayout.isVisible = false
-+        binding.bulkCheckLayout.isVisible = true
-+        refreshCheckUi()
-+    }
-+
-+    // ------------------------------------------------------------ check
-+
-+    private fun revalidateAll() {
-+        val duplicateNumbers = BulkPublishValidator.duplicateNumbers(items.map { it.draft })
-+        val requireAll = deshRajPrefs.isRequireAllFieldsToPublishEnabled()
-+        items.forEach { item ->
-+            item.validation = BulkPublishValidator.validate(
-+                draft = item.draft,
-+                assignment = item.assignment,
-+                siteCategoryNamesLowercase = siteCategoryNames,
-+                duplicatePostNumbers = duplicateNumbers,
-+                photoConfirmed = item.photoConfirmed,
-+                requireAllFields = requireAll
-+            )
-+            if (item.status == BulkItemStatus.READY ||
-+                item.status == BulkItemStatus.SKIPPED
-+            ) {
-+                item.status = if (item.validation.canPublish) {
-+                    BulkItemStatus.READY
-+                } else {
-+                    BulkItemStatus.SKIPPED
-+                }
-+            }
-+        }
-+    }
-+
-+    private fun refreshCheckUi() {
-+        val ready = items.count { it.status == BulkItemStatus.READY }
-+        val skipped = items.count { it.status == BulkItemStatus.SKIPPED }
-+        binding.bulkSummary.text = getString(
-+            R.string.bulk_publish_summary,
-+            items.size,
-+            ready,
-+            skipped
-+        )
-+        postsAdapter.submit(items)
-+    }
-+
-+    private fun selectedGapMinutes(): Int = when (binding.bulkGapGroup.checkedChipId) {
-+        R.id.bulk_gap_10 -> GAP_10_MINUTES
-+        R.id.bulk_gap_15 -> GAP_15_MINUTES
-+        else -> GAP_5_MINUTES
-+    }
-+
-+    private fun showPhotoChooser(item: BulkItem) {
-+        if (isRunning) return
-+        // Duplicate-number photos first, then every other Downloads
-+        // photo, newest first. A photo already used by another post
-+        // is shown disabled — one photo never goes on two posts.
-+        val duplicateIds = item.assignment.duplicateNumberPhotos.map { it.id }.toSet()
-+        val ordered = item.assignment.duplicateNumberPhotos +
-+            scannedPhotos.filter { it.id !in duplicateIds }
-+        val usedBy = items
-+            .filter { it !== item && it.assignment.photo != null }
-+            .associate { it.assignment.photo!!.id to it }
-+        val listView = RecyclerView(this)
-+        listView.layoutManager = LinearLayoutManager(this)
-+        lateinit var dialog: androidx.appcompat.app.AlertDialog
-+        listView.adapter = BulkPhotoChooserAdapter(
-+            photos = ordered,
-+            usedByPostNumber = { photo ->
-+                usedBy[photo.id]?.draft?.meta?.number
-+                    ?: usedBy[photo.id]?.let { it.draft.index + 1 }
-+            },
-+            thumbnailLoader = { uriString, onLoaded -> loadThumbnail(uriString, onLoaded) },
-+            onPick = { photo ->
-+                item.assignment = BulkPhotoAssignment(
-+                    photo = photo,
-+                    matchType = BulkPhotoMatchType.MANUAL,
-+                    duplicateNumberPhotos = item.assignment.duplicateNumberPhotos
-+                )
-+                item.photoConfirmed = true
-+                if (item.status == BulkItemStatus.FAILED) {
-+                    item.status = BulkItemStatus.READY
-+                    item.errorMessage = null
-+                }
-+                revalidateAll()
-+                refreshCheckUi()
-+                dialog.dismiss()
-+            }
-+        )
-+        val number = item.draft.meta.number ?: (item.draft.index + 1)
-+        dialog = MaterialAlertDialogBuilder(this)
-+            .setTitle(getString(R.string.bulk_publish_choose_photo_title, number))
-+            .setView(listView)
-+            .setNegativeButton(android.R.string.cancel, null)
-+            .create()
-+        dialog.show()
-+    }
-+
-+    // ------------------------------------------------------------ publish
-+
-+    private fun confirmAndRun(mode: BulkRunMode) {
-+        if (isRunning) return
-+        val readyItems = items.filter {
-+            it.status == BulkItemStatus.READY || it.status == BulkItemStatus.FAILED
-+        }
-+        val skipped = items.count { it.status == BulkItemStatus.SKIPPED }
-+        if (readyItems.isEmpty()) {
-+            Toast.makeText(
-+                this,
-+                R.string.bulk_publish_no_posts_found,
-+                Toast.LENGTH_SHORT
-+            ).show()
-+            return
-+        }
-+        val gap = selectedGapMinutes()
-+        val message = if (mode == BulkRunMode.PUBLISH) {
-+            getString(
-+                R.string.bulk_publish_confirm_publish_message,
-+                readyItems.size,
-+                skipped
-+            )
-+        } else {
-+            val firstTime = System.currentTimeMillis() + gap * MILLIS_PER_MINUTE
-+            val lastTime = firstTime + (readyItems.size - 1) * gap * MILLIS_PER_MINUTE
-+            getString(
-+                R.string.bulk_publish_confirm_schedule_message,
-+                readyItems.size,
-+                gap,
-+                formatTime(firstTime),
-+                formatTime(lastTime),
-+                skipped
-+            )
-+        }
-+        MaterialAlertDialogBuilder(this)
-+            .setTitle(
-+                if (mode == BulkRunMode.PUBLISH) {
-+                    R.string.bulk_publish_confirm_publish_title
-+                } else {
-+                    R.string.bulk_publish_confirm_schedule_title
-+                }
-+            )
-+            .setMessage(message)
-+            .setPositiveButton(R.string.bulk_publish_confirm_start) { _, _ ->
-+                runItems(readyItems, mode, gap)
-+            }
-+            .setNegativeButton(android.R.string.cancel, null)
-+            .show()
-+    }
-+
-+    private fun retryItem(item: BulkItem) {
-+        if (isRunning) return
-+        runItems(listOf(item), item.lastMode ?: BulkRunMode.PUBLISH, selectedGapMinutes())
-+    }
-+
-+    /**
-+     * Publishes/schedules [toRun] one by one. A failed post is marked
-+     * red with Retry and the batch continues; Roko stops starting new
-+     * posts (the one already uploading finishes in UploadService).
-+     * Schedule times are assigned up front: first post one gap from
-+     * now, then every gap — pushed to WordPress as future posts, so
-+     * they publish on time even if the phone is switched off.
-+     */
-+    private fun runItems(toRun: List<BulkItem>, mode: BulkRunMode, gapMinutes: Int) {
-+        if (isRunning || toRun.isEmpty()) return
-+        isRunning = true
-+        stopRequested = false
-+        setRunningUi(running = true)
-+        val scheduleBase = System.currentTimeMillis() + gapMinutes * MILLIS_PER_MINUTE
-+        toRun.forEachIndexed { position, item ->
-+            item.lastMode = mode
-+            item.scheduledTimeMillis = if (mode == BulkRunMode.SCHEDULE) {
-+                scheduleBase + position * gapMinutes * MILLIS_PER_MINUTE
-+            } else {
-+                null
-+            }
-+        }
-+        var doneCount = 0
-+        updateProgress(doneCount, toRun.size)
-+        lifecycleScope.launch {
-+            var failedCount = 0
-+            for (item in toRun) {
-+                if (stopRequested) break
-+                item.status = BulkItemStatus.UPLOADING
-+                item.errorMessage = null
-+                refreshCheckUi()
-+                val success = try {
-+                    publishOne(item, mode)
-+                } catch (e: CancellationException) {
-+                    throw e
-+                } catch (e: Exception) {
-+                    AppLog.e(AppLog.T.POSTS, "BulkPublish: post failed", e)
-+                    item.errorMessage = getString(R.string.bulk_publish_error_upload_failed)
-+                    false
-+                }
-+                if (success) {
-+                    item.status = if (mode == BulkRunMode.SCHEDULE) {
-+                        BulkItemStatus.SCHEDULED
-+                    } else {
-+                        BulkItemStatus.PUBLISHED
-+                    }
-+                    doneCount++
-+                } else {
-+                    item.status = BulkItemStatus.FAILED
-+                    failedCount++
-+                }
-+                updateProgress(doneCount, toRun.size)
-+                refreshCheckUi()
-+            }
-+            isRunning = false
-+            setRunningUi(running = false)
-+            val message = when {
-+                stopRequested -> getString(R.string.bulk_publish_stopped)
-+                failedCount == 0 -> getString(R.string.bulk_publish_all_done)
-+                else -> getString(
-+                    R.string.bulk_publish_done_summary,
-+                    doneCount,
-+                    failedCount
-+                )
-+            }
-+            Toast.makeText(this@BulkPublishActivity, message, Toast.LENGTH_LONG).show()
-+            refreshCheckUi()
-+        }
-+    }
-+
-+    private fun setRunningUi(running: Boolean) {
-+        binding.bulkPublishButton.isEnabled = !running
-+        binding.bulkScheduleButton.isEnabled = !running
-+        binding.bulkStopButton.isVisible = running
-+        binding.bulkProgress.isVisible = running
-+        binding.bulkProgressBar.isVisible = running
-+    }
-+
-+    private fun updateProgress(done: Int, total: Int) {
-+        binding.bulkProgress.text = getString(R.string.bulk_publish_progress, done, total)
-+        binding.bulkProgressBar.max = total.coerceAtLeast(1)
-+        binding.bulkProgressBar.progress = done
-+    }
-+
-+    /**
-+     * One post through the editor's own publish flow. Returns true
-+     * only when the post is confirmed on the server (remote ID set,
-+     * no longer a local draft, nothing uploading/queued).
-+     */
-+    private suspend fun publishOne(item: BulkItem, mode: BulkRunMode): Boolean {
-+        val post = withContext(Dispatchers.IO) { prepareLocalPost(item, mode) }
-+            ?: return false
-+        // Queue the featured photo first, then hand the post to
-+        // UploadService: while the photo uploads the post is
-+        // registered as pending, and UploadService attaches the photo
-+        // as featured image before pushing the post — exactly like
-+        // picking a featured image in the editor and publishing.
-+        val photo = item.assignment.photo
-+        if (photo != null && !post.hasFeaturedImage()) {
-+            val queued = withContext(Dispatchers.IO) {
-+                queueFeaturedPhoto(item, post, photo)
-+            }
-+            if (!queued) {
-+                item.errorMessage = getString(R.string.bulk_publish_error_photo_queue_failed)
-+                return false
-+            }
-+        }
-+        withContext(Dispatchers.IO) {
-+            // If the photo somehow finished before the post was
-+            // registered, apply it as featured image right away.
-+            val updated = UploadService.updatePostWithCurrentlyCompletedUploads(post)
-+            if (updated != null && updated.featuredImageId != post.featuredImageId) {
-+                dispatcher.dispatch(PostActionBuilder.newUpdatePostAction(updated))
-+            }
-+        }
-+        uploadServiceFacade.uploadPost(
-+            this,
-+            post.id,
-+            true,
-+            "BulkPublishActivity#publishOne"
-+        )
-+        return waitForUpload(item, post.id)
-+    }
-+
-+    /**
-+     * Creates the local post on first attempt (retry reuses it, so a
-+     * retry can never create a duplicate), applies meta through the
-+     * same use case as the editor, and sets status/date. The
-+     * changes-confirmed hashcode is set exactly like the editor's
-+     * publish path, otherwise UploadService would upload as draft.
-+     */
-+    private fun prepareLocalPost(item: BulkItem, mode: BulkRunMode): PostModel? {
-+        val existingId = item.localPostId
-+        val post: PostModel = if (existingId != null) {
-+            postStore.getPostByLocalPostId(existingId) ?: run {
-+                item.localPostId = null
-+                return prepareLocalPost(item, mode)
-+            }
-+        } else {
-+            val created = postStore.instantiatePostModel(
-+                site,
-+                false,
-+                item.draft.title,
-+                item.draft.contentHtml,
-+                PostStatus.DRAFT.toString(),
-+                null,
-+                null,
-+                false
-+            )
-+            if (created == null) {
-+                item.errorMessage = getString(R.string.bulk_publish_error_create_failed)
-+                return null
-+            }
-+            item.localPostId = created.id
-+            created
-+        }
-+        // Already on the server from an earlier attempt that timed
-+        // out locally: do not push it again as a new post.
-+        if (!post.isLocalDraft && post.remotePostId > 0 && !post.isLocallyChanged) {
-+            return post
-+        }
-+        post.setTitle(item.draft.title)
-+        post.setContent(item.draft.contentHtml)
-+        val warnings = applyPostMetaUseCase.applyMeta(post, item.draft.meta, site)
-+        warnings.forEach { AppLog.w(AppLog.T.POSTS, "BulkPublish: $it") }
-+        val dateMillis = item.scheduledTimeMillis ?: System.currentTimeMillis()
-+        post.setDateCreated(DateTimeUtils.iso8601FromDate(Date(dateMillis)))
-+        when {
-+            mode == BulkRunMode.SCHEDULE && uploadUtilsWrapper.userCanPublish(site) ->
-+                post.setStatus(PostStatus.SCHEDULED.toString())
-+            uploadUtilsWrapper.userCanPublish(site) ->
-+                post.setStatus(PostStatus.PUBLISHED.toString())
-+            else -> post.setStatus(PostStatus.PENDING.toString())
-+        }
-+        post.setIsLocallyChanged(true)
-+        post.setDateLocallyChanged(DateTimeUtils.iso8601FromDate(Date()))
-+        post.setChangesConfirmedContentHashcode(post.contentHashcode())
-+        dispatcher.dispatch(PostActionBuilder.newUpdatePostAction(post))
-+        return post
-+    }
-+
-+    private fun queueFeaturedPhoto(
-+        item: BulkItem,
-+        post: PostModel,
-+        photo: BulkPhotoCandidate
-+    ): Boolean {
-+        if (uploadServiceFacade.getPendingOrInProgressFeaturedImageUploadForPost(post) != null) {
-+            return true
-+        }
-+        // Retry after a failed photo upload: restart that upload
-+        // instead of queueing a second copy of the same photo.
-+        if (featuredImageHelper.getFailedFeaturedImageUpload(post) != null) {
-+            return featuredImageHelper.retryFeaturedImageUpload(site, post) != null
-+        }
-+        val result = featuredImageHelper.queueFeaturedImageForUpload(
-+            post.id,
-+            site,
-+            Uri.parse(photo.uriString),
-+            photo.mimeType
-+        )
-+        if (result != FeaturedImageHelper.EnqueueFeaturedImageResult.SUCCESS) {
-+            AppLog.w(AppLog.T.MEDIA, "BulkPublish: featured queue failed ($result)")
-+            item.errorMessage = getString(R.string.bulk_publish_error_photo_queue_failed)
-+            return false
-+        }
-+        return true
-+    }
-+
-+    private suspend fun waitForUpload(item: BulkItem, localPostId: Int): Boolean {
-+        val deadline = System.currentTimeMillis() + UPLOAD_TIMEOUT_MILLIS
-+        while (System.currentTimeMillis() < deadline) {
-+            delay(UPLOAD_POLL_MILLIS)
-+            val fresh = withContext(Dispatchers.IO) {
-+                postStore.getPostByLocalPostId(localPostId)
-+            } ?: continue
-+            val uploadingOrQueued = uploadServiceFacade.isPostUploadingOrQueued(fresh)
-+            val failed = withContext(Dispatchers.IO) {
-+                uploadStore.isFailedPost(fresh) ||
-+                    uploadStore.getFailedMediaForPost(fresh).isNotEmpty()
-+            }
-+            if (failed && !uploadingOrQueued) {
-+                item.errorMessage = getString(R.string.bulk_publish_error_upload_failed)
-+                return false
-+            }
-+            val onServer = !fresh.isLocalDraft && fresh.remotePostId > 0
-+            if (onServer && !uploadingOrQueued && !fresh.isLocallyChanged) {
-+                val photo = item.assignment.photo
-+                if (photo == null || fresh.hasFeaturedImage()) {
-+                    return true
-+                }
-+                // Post is on the server but the featured photo has not
-+                // landed yet: keep waiting until it attaches or the
-+                // upload is marked failed above.
-+            }
-+        }
-+        item.errorMessage = getString(R.string.bulk_publish_error_timeout)
-+        return false
-+    }
-+
-+    private fun formatTime(millis: Long): String =
-+        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
-+
-+    // ------------------------------------------------------------ thumbnails
-+
-+    private fun loadThumbnail(uriString: String, onLoaded: (Bitmap?) -> Unit) {
-+        if (thumbnailCache.containsKey(uriString)) {
-+            onLoaded(thumbnailCache[uriString])
-+            return
-+        }
-+        lifecycleScope.launch {
-+            val bitmap = withContext(Dispatchers.IO) { decodeThumbnail(uriString) }
-+            thumbnailCache[uriString] = bitmap
-+            onLoaded(bitmap)
-+        }
-+    }
-+
-+    private fun decodeThumbnail(uriString: String): Bitmap? {
-+        return try {
-+            val uri = Uri.parse(uriString)
-+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-+            contentResolver.openInputStream(uri)?.use { input ->
-+                BitmapFactory.decodeStream(input, null, bounds)
-+            }
-+            var sampleSize = 1
-+            while (bounds.outWidth / (sampleSize * 2) >= THUMBNAIL_WIDTH_PX &&
-+                bounds.outHeight / (sampleSize * 2) >= THUMBNAIL_HEIGHT_PX
-+            ) {
-+                sampleSize *= 2
-+            }
-+            val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-+            val bitmap = contentResolver.openInputStream(uri)?.use { input ->
-+                BitmapFactory.decodeStream(input, null, options)
-+            } ?: return null
-+            rotateIfNeeded(uri, bitmap)
-+        } catch (e: Exception) {
-+            AppLog.e(AppLog.T.MEDIA, "BulkPublish: thumbnail failed for $uriString", e)
-+            null
-+        }
-+    }
-+
-+    private fun rotateIfNeeded(uri: Uri, bitmap: Bitmap): Bitmap {
-+        val degrees = try {
-+            contentResolver.openInputStream(uri)?.use { input ->
-+                ExifInterface(input).rotationDegrees
-+            } ?: 0
-+        } catch (e: Exception) {
-+            AppLog.e(AppLog.T.MEDIA, "BulkPublish: EXIF rotation read failed", e)
-+            0
-+        }
-+        if (degrees == 0) return bitmap
-+        val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
-+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-+    }
-+
-+    companion object {
-+        private const val GAP_5_MINUTES = 5
-+        private const val GAP_10_MINUTES = 10
-+        private const val GAP_15_MINUTES = 15
-+        private const val MILLIS_PER_MINUTE = 60_000L
-+        private const val UPLOAD_POLL_MILLIS = 2_000L
-+        private const val UPLOAD_TIMEOUT_MILLIS = 180_000L
-+        private const val THUMBNAIL_WIDTH_PX = 144
-+        private const val THUMBNAIL_HEIGHT_PX = 108
-+
-+        fun start(context: Context, site: SiteModel) {
-+            val intent = Intent(context, BulkPublishActivity::class.java)
-+            intent.putExtra(WordPress.SITE, site)
-+            context.startActivity(intent)
-+        }
-+    }
-+}
-+
-+enum class BulkRunMode {
-+    PUBLISH,
-+    SCHEDULE
-+}
-+
-+enum class BulkItemStatus {
-+    READY,
-+    SKIPPED,
-+    UPLOADING,
-+    PUBLISHED,
-+    SCHEDULED,
-+    FAILED
-+}
-+
-+class BulkItem(
-+    val draft: BulkPostDraft,
-+    var assignment: BulkPhotoAssignment
-+) {
-+    var validation: BulkPostValidation = BulkPostValidation(emptyList())
-+    var status: BulkItemStatus = BulkItemStatus.READY
-+    var photoConfirmed: Boolean = false
-+    var localPostId: Int? = null
-+    var errorMessage: String? = null
-+    var scheduledTimeMillis: Long? = null
-+    var lastMode: BulkRunMode? = null
-+}
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishAdapters.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishAdapters.kt
-new file mode 100644
-index 00000000..eed79097
---- /dev/null
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishAdapters.kt
-@@ -0,0 +1,248 @@
-+package org.wordpress.android.ui.posts.bulk
-+
-+import android.graphics.Bitmap
-+import android.view.LayoutInflater
-+import android.view.ViewGroup
-+import androidx.core.view.isVisible
-+import androidx.recyclerview.widget.RecyclerView
-+import org.wordpress.android.R
-+import org.wordpress.android.databinding.BulkPublishPhotoRowBinding
-+import org.wordpress.android.databinding.BulkPublishPostRowBinding
-+import org.wordpress.android.util.extensions.getColorFromAttribute
-+import java.text.DateFormat
-+import java.util.Date
-+
-+/**
-+ * Right News: Bulk Publish check list — batch number, photo
-+ * thumbnail, title, slug and the status line. Problems are red
-+ * (blockers, post will be skipped), warnings amber, ready/done green
-+ * or muted. Photo Chuno/Badlo opens the chooser; Retry shows only on
-+ * a failed post.
-+ */
-+class BulkPostsAdapter(
-+    private val onChoosePhoto: (BulkItem) -> Unit,
-+    private val onRetry: (BulkItem) -> Unit,
-+    private val thumbnailLoader: (String, (Bitmap?) -> Unit) -> Unit
-+) : RecyclerView.Adapter<BulkPostsAdapter.ViewHolder>() {
-+    private val items = mutableListOf<BulkItem>()
-+
-+    fun submit(newItems: List<BulkItem>) {
-+        items.clear()
-+        items.addAll(newItems)
-+        notifyDataSetChanged()
-+    }
-+
-+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-+        val binding = BulkPublishPostRowBinding.inflate(
-+            LayoutInflater.from(parent.context),
-+            parent,
-+            false
-+        )
-+        return ViewHolder(binding)
-+    }
-+
-+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-+        holder.bind(items[position])
-+    }
-+
-+    override fun getItemCount(): Int = items.size
-+
-+    inner class ViewHolder(
-+        private val binding: BulkPublishPostRowBinding
-+    ) : RecyclerView.ViewHolder(binding.root) {
-+        fun bind(item: BulkItem) = with(binding) {
-+            val context = itemView.context
-+            val number = item.draft.meta.number
-+            bulkPostNumber.text = if (number != null) "#$number" else "—"
-+            bulkPostNumber.setTextColor(
-+                context.getColorFromAttribute(
-+                    if (number == null) R.attr.wpColorError else R.attr.wpColorOnSurfaceMedium
-+                )
-+            )
-+            bulkPostTitle.text = item.draft.title.ifBlank {
-+                context.getString(R.string.bulk_publish_issue_no_title)
-+            }
-+            bulkPostSlug.text = item.draft.meta.slug.orEmpty()
-+            bulkPostSlug.isVisible = !item.draft.meta.slug.isNullOrBlank()
-+            bindPhoto(item)
-+            bindStatus(item)
-+            bulkPostPhotoButton.text = context.getString(
-+                if (item.assignment.photo == null) {
-+                    R.string.bulk_publish_choose_photo
-+                } else {
-+                    R.string.bulk_publish_change_photo
-+                }
-+            )
-+            bulkPostPhotoButton.setOnClickListener { onChoosePhoto(item) }
-+            bulkPostRetryButton.isVisible = item.status == BulkItemStatus.FAILED
-+            bulkPostRetryButton.setOnClickListener { onRetry(item) }
-+        }
-+
-+        private fun bindPhoto(item: BulkItem) = with(binding) {
-+            val photo = item.assignment.photo
-+            bulkPostPhoto.tag = photo?.uriString
-+            if (photo == null) {
-+                bulkPostPhoto.setImageBitmap(null)
-+                bulkPostPhoto.setBackgroundColor(
-+                    itemView.context.getColorFromAttribute(R.attr.wpColorError)
-+                )
-+                bulkPostPhoto.alpha = MISSING_PHOTO_ALPHA
-+                return@with
-+            }
-+            bulkPostPhoto.alpha = 1f
-+            bulkPostPhoto.setBackgroundColor(0)
-+            thumbnailLoader(photo.uriString) { bitmap ->
-+                // The row may have been recycled for another post
-+                // while the thumbnail decoded.
-+                if (bulkPostPhoto.tag == photo.uriString) {
-+                    bulkPostPhoto.setImageBitmap(bitmap)
-+                }
-+            }
-+        }
-+
-+        private fun bindStatus(item: BulkItem) = with(binding) {
-+            val context = itemView.context
-+            val (text, colorAttr) = when (item.status) {
-+                BulkItemStatus.PUBLISHED ->
-+                    context.getString(R.string.bulk_publish_status_published) to
-+                        R.attr.wpColorSuccess
-+                BulkItemStatus.SCHEDULED -> {
-+                    val time = item.scheduledTimeMillis?.let { millis ->
-+                        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
-+                    }.orEmpty()
-+                    context.getString(R.string.bulk_publish_status_scheduled, time) to
-+                        R.attr.wpColorSuccess
-+                }
-+                BulkItemStatus.UPLOADING ->
-+                    context.getString(R.string.bulk_publish_status_uploading) to
-+                        R.attr.wpColorOnSurfaceMedium
-+                BulkItemStatus.FAILED ->
-+                    (item.errorMessage
-+                        ?: context.getString(R.string.bulk_publish_status_failed)) to
-+                        R.attr.wpColorError
-+                BulkItemStatus.READY, BulkItemStatus.SKIPPED -> {
-+                    val blockers = item.validation.issues.filter { it.isBlocker }
-+                    val warnings = item.validation.issues.filter { !it.isBlocker }
-+                    when {
-+                        blockers.isNotEmpty() -> issueText(item, blockers) to
-+                            R.attr.wpColorError
-+                        warnings.isNotEmpty() -> issueText(item, warnings) to
-+                            R.attr.wpColorWarningDark
-+                        else -> context.getString(R.string.bulk_publish_status_ready) to
-+                            R.attr.wpColorSuccess
-+                    }
-+                }
-+            }
-+            bulkPostStatus.text = text
-+            bulkPostStatus.setTextColor(context.getColorFromAttribute(colorAttr))
-+        }
-+
-+        private fun issueText(item: BulkItem, issues: List<BulkPostIssue>): String {
-+            val context = itemView.context
-+            return issues.joinToString("\n") { issue ->
-+                when (issue) {
-+                    BulkPostIssue.NO_TITLE ->
-+                        context.getString(R.string.bulk_publish_issue_no_title)
-+                    BulkPostIssue.NO_CONTENT ->
-+                        context.getString(R.string.bulk_publish_issue_no_content)
-+                    BulkPostIssue.NO_SLUG ->
-+                        context.getString(R.string.bulk_publish_issue_no_slug)
-+                    BulkPostIssue.NO_TAGS ->
-+                        context.getString(R.string.bulk_publish_issue_no_tags)
-+                    BulkPostIssue.NO_CATEGORIES ->
-+                        context.getString(R.string.bulk_publish_issue_no_categories)
-+                    BulkPostIssue.CATEGORY_NOT_FOUND -> context.getString(
-+                        R.string.bulk_publish_issue_category_not_found,
-+                        item.validation.missingCategoryNames.joinToString(", ")
-+                    )
-+                    BulkPostIssue.CATEGORY_PARTIALLY_NOT_FOUND -> context.getString(
-+                        R.string.bulk_publish_issue_category_partially_not_found,
-+                        item.validation.missingCategoryNames.joinToString(", ")
-+                    )
-+                    BulkPostIssue.NO_PHOTO ->
-+                        context.getString(R.string.bulk_publish_issue_no_photo)
-+                    BulkPostIssue.DUPLICATE_PHOTO_NEEDS_CONFIRM ->
-+                        context.getString(R.string.bulk_publish_issue_duplicate_photo)
-+                    BulkPostIssue.DUPLICATE_NUMBER ->
-+                        context.getString(R.string.bulk_publish_issue_duplicate_number)
-+                    BulkPostIssue.NO_NUMBER ->
-+                        context.getString(R.string.bulk_publish_issue_no_number)
-+                    BulkPostIssue.TAGS_MISSING_WARNING ->
-+                        context.getString(R.string.bulk_publish_issue_no_tags)
-+                    BulkPostIssue.CATEGORIES_MISSING_WARNING ->
-+                        context.getString(R.string.bulk_publish_issue_no_categories)
-+                }
-+            }
-+        }
-+    }
-+
-+    companion object {
-+        private const val MISSING_PHOTO_ALPHA = 0.25f
-+    }
-+}
-+
-+/**
-+ * Right News: Bulk Publish photo chooser — duplicate-number photos
-+ * first, then all Downloads photos, newest first. A photo already
-+ * used by another post is dimmed and cannot be picked.
-+ */
-+class BulkPhotoChooserAdapter(
-+    private val photos: List<BulkPhotoCandidate>,
-+    private val usedByPostNumber: (BulkPhotoCandidate) -> Int?,
-+    private val thumbnailLoader: (String, (Bitmap?) -> Unit) -> Unit,
-+    private val onPick: (BulkPhotoCandidate) -> Unit
-+) : RecyclerView.Adapter<BulkPhotoChooserAdapter.ViewHolder>() {
-+
-+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-+        val binding = BulkPublishPhotoRowBinding.inflate(
-+            LayoutInflater.from(parent.context),
-+            parent,
-+            false
-+        )
-+        return ViewHolder(binding)
-+    }
-+
-+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-+        holder.bind(photos[position])
-+    }
-+
-+    override fun getItemCount(): Int = photos.size
-+
-+    inner class ViewHolder(
-+        private val binding: BulkPublishPhotoRowBinding
-+    ) : RecyclerView.ViewHolder(binding.root) {
-+        fun bind(photo: BulkPhotoCandidate) = with(binding) {
-+            val context = itemView.context
-+            bulkPhotoName.text = photo.displayName
-+            val usedBy = usedByPostNumber(photo)
-+            val comment = photo.commentValues.joinToString(" · ")
-+            bulkPhotoComment.text = when {
-+                usedBy != null ->
-+                    context.getString(R.string.bulk_publish_photo_used, usedBy)
-+                comment.isNotEmpty() ->
-+                    context.getString(R.string.bulk_publish_photo_number, comment)
-+                else -> context.getString(R.string.bulk_publish_no_photo)
-+            }
-+            bulkPhotoComment.setTextColor(
-+                context.getColorFromAttribute(
-+                    if (usedBy != null) R.attr.wpColorError else R.attr.wpColorOnSurfaceMedium
-+                )
-+            )
-+            root.alpha = if (usedBy != null) USED_PHOTO_ALPHA else 1f
-+            root.isEnabled = usedBy == null
-+            root.setOnClickListener {
-+                if (usedBy == null) onPick(photo)
-+            }
-+            bulkPhotoThumb.tag = photo.uriString
-+            thumbnailLoader(photo.uriString) { bitmap ->
-+                if (bulkPhotoThumb.tag == photo.uriString) {
-+                    bulkPhotoThumb.setImageBitmap(bitmap)
-+                }
-+            }
-+        }
-+    }
-+
-+    companion object {
-+        private const val USED_PHOTO_ALPHA = 0.4f
-+    }
-+}
-diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishParser.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishParser.kt
-new file mode 100644
-index 00000000..3ffa3f66
---- /dev/null
-+++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/bulk/BulkPublishParser.kt
-@@ -0,0 +1,358 @@
-+package org.wordpress.android.ui.posts.bulk
-+
-+import org.wordpress.android.ui.posts.PostMeta
-+import org.wordpress.android.ui.posts.PostMetaParser
-+import javax.inject.Inject
-+
-+/**
-+ * Right News: Bulk Publish paste parsing.
-+ *
-+ * Desh pastes one Gemini answer holding many news posts. Posts are
-+ * separated by a "---" line and/or by their Desh Raj Meta block, like:
-+ *
-+ *     Shimla me barfbari se paryatak khush, sadkein band
-+ *
-+ *     **Shimla News:** summary paragraph...
-+ *
-+ *     ## Dusra heading yahan
-+ *
-+ *     Body paragraph...
-+ *
-+ *     Desh Raj Meta
-+ *     number: 1
-+ *     slug: shimla-barfbari-paryatak-khush
-+ *     tags: Shimla Snowfall, Tourism
-+ *     categories: Himachal, National
-+ *     ---
-+ *     (next post, number: 2, and so on)
-+ *
-+ * The title is the post's first heading ("# ..." / "## ..." / <h1> /
-+ * <h2> / a Gutenberg heading block) or, failing that, its first plain
-+ * line — the same first line Desh would type into the editor's title
-+ * field. A "title:" line inside the meta block wins over both.
-+ *
-+ * Body text may be plain text / Markdown (paragraphs separated by a
-+ * blank line, "##" headings, **bold**), plain HTML (<p>, <h2>,
-+ * <strong>), or ready Gutenberg blocks; it is converted to Gutenberg
-+ * blocks so the published post looks exactly like one pasted into the
-+ * editor. The meta block (including "number:") is stripped by
-+ * [PostMetaParser] and never reaches the post content.
-+ */
-+data class BulkPostDraft(
-+    val index: Int,
-+    val title: String,
-+    val contentHtml: String,
-+    val meta: PostMeta,
-+    val warnings: List<String> = emptyList()
-+)
-+
-+class BulkPublishParser @Inject constructor(
-+    private val postMetaParser: PostMetaParser
-+) {
-+    fun parseBatch(text: String): List<BulkPostDraft> {
-+        val chunks = splitChunks(text.replace("\r\n", "\n").replace('\r', '\n'))
-+        return chunks.mapIndexed { index, chunk -> parseChunk(index, chunk) }
-+    }
-+
-+    /**
-+     * Splits the paste into one chunk per post: first on "---"
-+     * separator lines, then again after every Desh Raj Meta block that
-+     * ends a post, so a paste without separators still splits. A meta
-+     * block at the very start of a chunk belongs to the body after it
-+     * and does not split. Front-matter ("---" + meta fields + "---")
-+     * is kept together, not treated as separators.
-+     */
-+    internal fun splitChunks(text: String): List<String> {
-+        val lines = text.split("\n")
-+        val separatorChunks = mutableListOf<String>()
-+        val current = mutableListOf<String>()
-+        var i = 0
-+        while (i < lines.size) {
-+            val line = lines[i]
-+            if (isSeparatorLine(line) && !isFrontmatterStart(lines, i)) {
-+                separatorChunks.add(current.joinToString("\n"))
-+                current.clear()
-+            } else {
-+                current.add(line)
-+            }
-+            i++
-+        }
-+        separatorChunks.add(current.joinToString("\n"))
-+        return separatorChunks.flatMap { splitAfterMetaBlocks(it) }
-+            .map { it.trim() }
-+            .filter { it.isNotEmpty() }
-+    }
-+
-+    private fun isSeparatorLine(line: String): Boolean =
-+        SEPARATOR_LINE.matches(line)
-+
-+    // A "---" line that opens front-matter: the next non-empty lines
-+    // are meta field lines and a closing "---" follows them.
-+    private fun isFrontmatterStart(lines: List<String>, separatorIndex: Int): Boolean {
-+        var i = separatorIndex + 1
-+        var fieldLines = 0
-+        while (i < lines.size) {
-+            val line = lines[i].trim()
-+            if (line.isEmpty()) {
-+                i++
-+                continue
-+            }
-+            if (isSeparatorLine(lines[i])) {
-+                return fieldLines > 0
-+            }
-+            if (!META_FIELD_LINE.matches(line)) {
-+                return false
-+            }
-+            fieldLines++
-+            i++
-+        }
-+        return false
-+    }
-+
-+    private fun splitAfterMetaBlocks(chunk: String): List<String> {
-+        val matches = META_BLOCK_REGEX.findAll(chunk).toList()
-+        if (matches.isEmpty()) return listOf(chunk)
-+        val parts = mutableListOf<String>()
-+        var start = 0
-+        for (match in matches) {
-+            val before = chunk.substring(start, match.range.first)
-+            if (before.isBlank()) {
-+                // Meta block first, body after it: same post, no split.
-+                continue
-+            }
-+            parts.add(chunk.substring(start, match.range.last + 1))
-+            start = match.range.last + 1
-+        }
-+        if (start < chunk.length) {
-+            parts.add(chunk.substring(start))
-+        }
-+        return parts
-+    }
-+
-+    private fun parseChunk(index: Int, chunk: String): BulkPostDraft {
-+        val parsed = postMetaParser.parse(chunk)
-+        val body = parsed.cleanedContent.trim()
-+        val extracted = extractTitle(body)
-+        val title = parsed.meta.title?.trim()?.takeIf { it.isNotEmpty() }
-+            ?: extracted.first
-+        // When the meta title wins, an extracted first-line title is
-+        // still removed from the body so it does not repeat as the
-+        // first paragraph. When nothing was extracted, the body is
-+        // kept whole.
-+        val contentHtml = toGutenbergBlocks(extracted.second)
-+        return BulkPostDraft(
-+            index = index,
-+            title = title,
-+            contentHtml = contentHtml,
-+            meta = parsed.meta,
-+            warnings = parsed.warnings
-+        )
-+    }
-+
-+    /**
-+     * Returns (title, bodyWithoutTitle). Title is "" when the chunk
-+     * has no recognisable title line — the check screen flags that
-+     * post instead of guessing.
-+     */
-+    internal fun extractTitle(body: String): Pair<String, String> {
-+        val trimmed = body.trim()
-+        if (trimmed.isEmpty()) return "" to ""
-+        GUTENBERG_HEADING_START.find(trimmed)?.let { match ->
-+            if (match.range.first == 0) {
-+                val title = cleanTitle(match.groupValues[1])
-+                if (title.isNotEmpty()) {
-+                    return title to trimmed.substring(match.range.last + 1).trim()
-+                }
-+            }
-+        }
-+        HTML_HEADING_START.find(trimmed)?.let { match ->
-+            val title = cleanTitle(match.groupValues[1])
-+            if (title.isNotEmpty()) {
-+                return title to trimmed.substring(match.range.last + 1).trim()
-+            }
-+        }
-+        val lines = trimmed.split("\n")
-+        val firstIndex = lines.indexOfFirst { it.isNotBlank() }
-+        if (firstIndex < 0) return "" to trimmed
-+        val firstLine = lines[firstIndex].trim()
-+        val rest = lines.drop(firstIndex + 1).joinToString("\n").trim()
-+        MARKDOWN_HEADING_LINE.matchEntire(firstLine)?.let { match ->
-+            val title = cleanTitle(match.groupValues[1])
-+            if (title.isNotEmpty() && rest.isNotEmpty()) return title to rest
-+        }
-+        if (rest.isEmpty()) return "" to trimmed
-+        // A plain first line is the title only when it stands as its
-+        // own paragraph (blank line after it), is title-sized, and is
-+        // not the summary lead ("**Shimla News:** ...") or HTML. A
-+        // wrapped summary paragraph therefore never becomes the title.
-+        val lineAfterFirst = lines.getOrNull(firstIndex + 1)
-+        if (lineAfterFirst == null || lineAfterFirst.isNotBlank()) {
-+            return "" to trimmed
-+        }
-+        val plainTitle = cleanTitle(firstLine)
-+        if (firstLine.startsWith("<") || SUMMARY_LEAD.containsMatchIn(firstLine)) {
-+            return "" to trimmed
-+        }
-+        if (plainTitle.length in MIN_TITLE_LENGTH..MAX_TITLE_LENGTH) {
-+            return plainTitle to rest
-+        }
-+        return "" to trimmed
-+    }
-+
-+    private fun cleanTitle(raw: String): String {
-+        return raw
-+            .replace(Regex("<[^>]+>"), "")
-+            .replace("&nbsp;", " ")
-+            .replace("&amp;", "&")
-+            .replace("&quot;", "\"")
-+            .replace("&#39;", "'")
-+            .replace(Regex("^\\*\\*(.*)\\*\\*$"), "$1")
-+            .replace("**", "")
-+            .trim()
-+            .trim('"')
-+            .trim()
-+    }
-+
-+    /**
-+     * Converts a post body to Gutenberg blocks. Ready block content
-+     * is kept as-is; plain HTML paragraphs/headings become paragraph/
-+     * heading blocks; plain text / Markdown paragraphs become
-+     * paragraph blocks with **bold**, *italic* and [text](url)
-+     * converted inline.
-+     */
-+    internal fun toGutenbergBlocks(body: String): String {
-+        val trimmed = body.trim()
-+        if (trimmed.isEmpty()) return ""
-+        if (trimmed.contains("<!-- wp:")) return trimmed
-+        // Headings and HTML paragraphs that arrive without a blank
-+        // line around them still become their own blocks.
-+        val separated = trimmed
-+            .replace(HEADING_LINE_BOUNDARY, "\n\n$1\n\n")
-+            .replace(HTML_BLOCK_BOUNDARY, "</$1>\n\n<")
-+        val blocks = separated.split(BLANK_LINE_SPLIT)
-+            .map { it.trim() }
-+            .filter { it.isNotEmpty() }
-+            .map { block -> convertBlock(block) }
-+        return blocks.joinToString("\n\n")
-+    }
-+
-+    private fun convertBlock(block: String): String {
-+        MARKDOWN_HEADING_LINE.matchEntire(block)?.let { match ->
-+            val level = if (match.groupValues[1].length >= 3) 3 else 2
-+            return headingBlock(level, inlineMarkdown(match.groupValues[2].trim()))
-+        }
-+        HTML_HEADING_ONLY.matchEntire(block)?.let { match ->
-+            val level = match.groupValues[1].toIntOrNull() ?: 2
-+            return headingBlock(level, match.groupValues[2].trim())
-+        }
-+        HTML_PARAGRAPH_ONLY.matchEntire(block)?.let { match ->
-+            return paragraphBlock(match.groupValues[1].trim())
-+        }
-+        if (block.startsWith("<ul") || block.startsWith("<ol") ||
-+            block.startsWith("<blockquote") || block.startsWith("<table") ||
-+            block.startsWith("<figure") || block.startsWith("<div")
-+        ) {
-+            return "<!-- wp:html -->\n$block\n<!-- /wp:html -->"
-+        }
-+        val lines = block.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
-+        if (lines.isNotEmpty() && lines.all { it.startsWith("- ") || it.startsWith("* ") }) {
-+            val items = lines.joinToString("") { line ->
-+                "<li>${inlineMarkdown(line.substring(2).trim())}</li>"
-+            }
-+            return "<!-- wp:list -->\n<ul>$items</ul>\n<!-- /wp:list -->"
-+        }
-+        // Wrapped paragraph lines join with a space, like a paste into
-+        // the editor; inline HTML already present is kept as-is.
-+        val text = lines.joinToString(" ")
-+        return paragraphBlock(inlineMarkdown(text))
-+    }
-+
-+    private fun headingBlock(level: Int, html: String): String =
-+        "<!-- wp:heading {\"level\":$level} -->\n<h$level>$html</h$level>\n<!-- /wp:heading -->"
-+
-+    private fun paragraphBlock(html: String): String =
-+        "<!-- wp:paragraph -->\n<p>$html</p>\n<!-- /wp:paragraph -->"
-+
-+    /**
-+     * Inline Markdown to HTML. Plain text is HTML-escaped first; text
-+     * that already carries HTML tags (for example <strong> from
-+     * Gemini) is left unescaped so the tags keep working.
-+     */
-+    internal fun inlineMarkdown(text: String): String {
-+        var result = if (HTML_TAG.containsMatchIn(text)) text else escapeHtml(text)
-+        result = MARKDOWN_LINK.replace(result) { match ->
-+            "<a href=\"${match.groupValues[2]}\">${match.groupValues[1]}</a>"
-+        }
-+        result = BOLD_MARKDOWN.replace(result) { match ->
-+            "<strong>${match.groupValues[1]}</strong>"
-+        }
-+        result = ITALIC_MARKDOWN.replace(result) { match ->
-+            "<em>${match.groupValues[1]}</em>"
-+        }
-+        return result
-+    }
-+
-+    private fun escapeHtml(text: String): String = text
-+        .replace("&", "&amp;")
-+        .replace("<", "&lt;")
-+        .replace(">", "&gt;")
-+
-+    companion object {
-+        private const val MIN_TITLE_LENGTH = 10
-+        private const val MAX_TITLE_LENGTH = 220
-+
-+        private val SEPARATOR_LINE = Regex("^\\s*-{3,}\\s*$")
-+        private val META_FIELD_LINE = Regex(
-+            "^(slug|tags?|categor(?:y|ies)|number|title)\\s*:.*$",
-+            RegexOption.IGNORE_CASE
-+        )
-+        // Every Desh Raj Meta block form PostMetaParser understands,
-+        // for finding where one post ends and the next begins. Keep
-+        // the field list in sync with PostMetaParser.
-+        private val META_BLOCK_REGEX = Regex(
-+            "<!--\\s*desh\\s+raj\\s+meta\\b.*?-->" +
-+                "|\\[//\\]:\\s*#\\s*\\(\\s*desh\\s+raj\\s+meta\\b.*?\\)" +
-+                "|&lt;!--\\s*desh\\s+raj\\s+meta\\b.*?--&gt;" +
-+                "|desh\\s+raj\\s+meta\\s*" +
-+                "(?:(?:</p>\\s*<p>|<br\\s*/?>|\\r?\\n)\\s*)?" +
-+                "(?:(?:slug|tags?|categor(?:y|ies)|number|title)\\s*:[^<\\n]*" +
-+                "(?:\\s*(?:</p>\\s*<p>|<br\\s*/?>|\\r?\\n)\\s*" +
-+                "(?:slug|tags?|categor(?:y|ies)|number|title)\\s*:[^<\\n]*)*)",
-+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
-+        )
-+        private val GUTENBERG_HEADING_START = Regex(
-+            "^<!--\\s*wp:heading\\b[^>]*-->\\s*<h[12][^>]*>(.*?)</h[12]>\\s*" +
-+                "<!--\\s*/wp:heading\\s*-->",
-+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
-+        )
-+        private val HTML_HEADING_START = Regex(
-+            "^<h[12][^>]*>(.*?)</h[12]>",
-+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
-+        )
-+        private val MARKDOWN_HEADING_LINE = Regex("^(#{1,3})\\s+(.+)$")
-+        private val HTML_HEADING_ONLY = Regex(
-+            "^<h([1-6])[^>]*>(.*)</h[1-6]>$",
-+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
-+        )
-+        private val HTML_PARAGRAPH_ONLY = Regex(
-+            "^<p[^>]*>(.*)</p>$",
-+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
-+        )
-+        private val BLANK_LINE_SPLIT = Regex("\\n\\s*\\n")
-+        private val HEADING_LINE_BOUNDARY = Regex(
-+            "(?m)^(#{1,3}\\s+.+)$"
-+        )
-+        private val HTML_BLOCK_BOUNDARY = Regex(
-+            "</(p|h[1-6])>\\s*<",
-+            RegexOption.IGNORE_CASE
-+        )
-+        private val SUMMARY_LEAD = Regex(
-+            "^\\s*(\\*\\*|<strong>|<b>)[^*<]{1,60}News:\\s*(\\*\\*|</strong>|</b>)",
-+            RegexOption.IGNORE_CASE
-+        )
-+        private val HTML_TAG = Regex("<[a-zA-Z][^>]*>")
-+        private val MARKDOWN_LINK = Regex("\\[([^\\]]+)\\]\\((https?://[^)\\s]+)\\)")
-+        private val BOLD_MARKDOWN = Regex("\\*\\*([^*]+)\\*\\*")
-+        private val ITALIC_MARKDOWN = Regex("(?<!\\*)\\*([^*\\n]+)\\*(?!\\*)")
-+    }
-+}
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/editor/EditorMenuHelper.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/editor/EditorMenuHelper.kt
 index db39a7b5..ad115669 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/posts/editor/EditorMenuHelper.kt
@@ -6396,10 +4421,10 @@ index 27068002..d647a66f 100644
          postCardType: String,
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/prefs/DeshRajModificationActivity.kt b/WordPress/src/main/java/org/wordpress/android/ui/prefs/DeshRajModificationActivity.kt
 new file mode 100644
-index 00000000..362f8a43
+index 00000000..9b589094
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/prefs/DeshRajModificationActivity.kt
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,101 @@
 +package org.wordpress.android.ui.prefs
 +
 +import android.content.ClipData
@@ -6419,10 +4444,9 @@ index 00000000..362f8a43
 +/**
 + * Right News: the "Desh Raj Modification" settings screen. Opened from the
 + * "Desh Raj Modification" row on the Me tab (like Account Settings).
-+ * Five toggles, each with a professional name and description — Desh Raj
++ * Four toggles, each with a professional name and description — Desh Raj
 + * Meta, Auto-attach featured image, Author Stats (the master switch for
-+ * the whole Author Stats feature), Require all fields to publish and
-+ * Bulk Publish.
++ * the whole Author Stats feature) and Require all fields to publish.
 + * The Post Settings button and the empty paragraph fix are permanently
 + * on and have no toggle (Desh: useless).
 + */
@@ -6488,12 +4512,6 @@ index 00000000..362f8a43
 +            requireAllFieldsSwitch.setOnCheckedChangeListener { _, isChecked ->
 +                deshRajPrefs.setRequireAllFieldsToPublishEnabled(isChecked)
 +            }
-+
-+            bulkPublishSwitch.isChecked = deshRajPrefs.isBulkPublishEnabled()
-+            bulkPublishRow.setOnClickListener { bulkPublishSwitch.toggle() }
-+            bulkPublishSwitch.setOnCheckedChangeListener { _, isChecked ->
-+                deshRajPrefs.setBulkPublishEnabled(isChecked)
-+            }
 +        }
 +    }
 +
@@ -6510,10 +4528,10 @@ index 00000000..362f8a43
 +}
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/prefs/DeshRajPrefs.kt b/WordPress/src/main/java/org/wordpress/android/ui/prefs/DeshRajPrefs.kt
 new file mode 100644
-index 00000000..476b0134
+index 00000000..123a108d
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/prefs/DeshRajPrefs.kt
-@@ -0,0 +1,254 @@
+@@ -0,0 +1,228 @@
 +package org.wordpress.android.ui.prefs
 +
 +import android.content.Context
@@ -6543,11 +4561,6 @@ index 00000000..476b0134
 + * - Require all fields to publish: when ON, the prepublishing sheet's
 + *   publish button stays dimmed and disabled until slug, tags,
 + *   categories and the featured image are all set.
-+ * - Bulk Publish: paste many posts at once, match Downloads photos by
-+ *   the "#N" number in the photo comment against "number: N" in the
-+ *   meta block, then publish or time-gap schedule them together. When
-+ *   OFF, the Bulk Publish card on My Site and the Posts list entry
-+ *   are hidden.
 + * The Post Settings button is always shown and the empty paragraph left
 + * behind after the meta block is removed is always stripped — those two
 + * have no toggle (Desh: useless).
@@ -6595,25 +4608,11 @@ index 00000000..476b0134
 +    }
 +
 +    /**
-+     * "Bulk Publish" (default ON): the Bulk Publish card below Author
-+     * Stats on My Site and the Bulk Publish entry in the Posts list.
-+     * When OFF both entries are hidden.
-+     */
-+    fun isBulkPublishEnabled(): Boolean =
-+        prefs.getBoolean(KEY_BULK_PUBLISH_ENABLED, true)
-+
-+    fun setBulkPublishEnabled(enabled: Boolean) {
-+        prefs.edit().putBoolean(KEY_BULK_PUBLISH_ENABLED, enabled).apply()
-+    }
-+
-+    /**
-+     * The batch number ("number: N") last seen in a post's meta block,
++     * The number ("number: N") last seen in a post's meta block,
 +     * remembered per local post ID. The meta block is stripped from
 +     * the content on save, so without this the number would be lost
-+     * before auto-attach runs. The number system always works —
-+     * single-post auto-attach pairs the "#N" photo comment by this
-+     * number whether the Bulk Publish toggle is ON or OFF; the toggle
-+     * only shows/hides the Bulk Publish entries.
++     * before auto-attach runs. Auto-attach pairs the "#N" photo
++     * comment by this number, even when the editor is reopened later.
 +     */
 +    fun recordPostNumber(postLocalId: Int, number: Int) {
 +        if (postLocalId <= 0 || number <= 0) return
@@ -6687,7 +4686,6 @@ index 00000000..476b0134
 +        private const val KEY_AUTHOR_STATS_ENABLED = "author_stats_enabled"
 +        private const val KEY_REQUIRE_ALL_FIELDS_TO_PUBLISH_ENABLED =
 +            "require_all_fields_to_publish_enabled"
-+        private const val KEY_BULK_PUBLISH_ENABLED = "bulk_publish_enabled"
 +        private const val KEY_POST_NUMBERS = "post_numbers"
 +        private const val MAX_POST_NUMBERS = 200
 +        private const val KEY_CATEGORY_PICKER_RECENT_TAB = "category_picker_recent_tab"
@@ -6717,12 +4715,6 @@ index 00000000..476b0134
 +        fun isAutoFeaturedImageEnabled(context: Context): Boolean =
 +            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 +                .getBoolean(KEY_AUTO_FEATURED_IMAGE_ENABLED, true)
-+
-+        /** Static reader for the Posts list, which uses the old Dagger graph. */
-+        @JvmStatic
-+        fun isBulkPublishEnabled(context: Context): Boolean =
-+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-+                .getBoolean(KEY_BULK_PUBLISH_ENABLED, true)
 +
 +        /**
 +         * Category picker tab memory: true when the Recent tab was
@@ -7352,412 +5344,12 @@ index 00000000..d6ae726c
 +        android:textStyle="bold" />
 +
 +</LinearLayout>
-diff --git a/WordPress/src/main/res/layout/bulk_publish_activity.xml b/WordPress/src/main/res/layout/bulk_publish_activity.xml
-new file mode 100644
-index 00000000..4ad3d15a
---- /dev/null
-+++ b/WordPress/src/main/res/layout/bulk_publish_activity.xml
-@@ -0,0 +1,238 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Right News: Bulk Publish — screen 1 paste (big text box + Post
-+     Banao), screen 2 check (title + photo list, red problems, publish
-+     / schedule with time gap at the bottom). One activity, two
-+     containers toggled by visibility. -->
-+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:app="http://schemas.android.com/apk/res-auto"
-+    xmlns:tools="http://schemas.android.com/tools"
-+    android:id="@+id/coordinator_layout"
-+    android:layout_width="match_parent"
-+    android:layout_height="match_parent">
-+
-+    <com.google.android.material.appbar.AppBarLayout
-+        android:id="@+id/appbar_main"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content">
-+
-+        <com.google.android.material.appbar.MaterialToolbar
-+            android:id="@+id/toolbar_main"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            app:theme="@style/WordPress.ActionBar" />
-+
-+    </com.google.android.material.appbar.AppBarLayout>
-+
-+    <LinearLayout
-+        android:layout_width="match_parent"
-+        android:layout_height="match_parent"
-+        android:orientation="vertical"
-+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
-+
-+        <!-- Screen 1: paste -->
-+        <LinearLayout
-+            android:id="@+id/bulk_paste_layout"
-+            android:layout_width="match_parent"
-+            android:layout_height="match_parent"
-+            android:orientation="vertical"
-+            android:padding="@dimen/margin_extra_large">
-+
-+            <com.google.android.material.textview.MaterialTextView
-+                android:id="@+id/bulk_site_label"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:textAppearance="?attr/textAppearanceBody2"
-+                android:textColor="?attr/wpColorOnSurfaceMedium"
-+                tools:text="Site: Right News" />
-+
-+            <com.google.android.material.textview.MaterialTextView
-+                android:id="@+id/bulk_paste_hint"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_marginTop="@dimen/margin_medium"
-+                android:text="@string/bulk_publish_paste_hint"
-+                android:textAppearance="?attr/textAppearanceBody2"
-+                android:textColor="?attr/wpColorOnSurfaceMedium" />
-+
-+            <com.google.android.material.textfield.TextInputLayout
-+                android:id="@+id/bulk_paste_input_layout"
-+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-+                android:layout_width="match_parent"
-+                android:layout_height="0dp"
-+                android:layout_marginTop="@dimen/margin_medium"
-+                android:layout_weight="1"
-+                android:hint="@string/bulk_publish_paste_label">
-+
-+                <com.google.android.material.textfield.TextInputEditText
-+                    android:id="@+id/bulk_paste_input"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="match_parent"
-+                    android:gravity="top|start"
-+                    android:inputType="textMultiLine"
-+                    android:scrollbars="vertical" />
-+
-+            </com.google.android.material.textfield.TextInputLayout>
-+
-+            <com.google.android.material.textview.MaterialTextView
-+                android:id="@+id/bulk_paste_error"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_marginTop="@dimen/margin_medium"
-+                android:textAppearance="?attr/textAppearanceBody2"
-+                android:textColor="?attr/wpColorError"
-+                android:visibility="gone"
-+                tools:text="Pehle news paste karo" />
-+
-+            <ProgressBar
-+                android:id="@+id/bulk_paste_loading"
-+                android:layout_width="wrap_content"
-+                android:layout_height="wrap_content"
-+                android:layout_gravity="center_horizontal"
-+                android:layout_marginTop="@dimen/margin_medium"
-+                android:visibility="gone" />
-+
-+            <com.google.android.material.button.MaterialButton
-+                android:id="@+id/bulk_permission_button"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_marginTop="@dimen/margin_medium"
-+                android:text="@string/bulk_publish_permission_button"
-+                android:visibility="gone" />
-+
-+            <com.google.android.material.button.MaterialButton
-+                android:id="@+id/bulk_make_posts_button"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_marginTop="@dimen/margin_medium"
-+                android:text="@string/bulk_publish_make_posts" />
-+
-+        </LinearLayout>
-+
-+        <!-- Screen 2: check + publish -->
-+        <LinearLayout
-+            android:id="@+id/bulk_check_layout"
-+            android:layout_width="match_parent"
-+            android:layout_height="match_parent"
-+            android:orientation="vertical"
-+            android:visibility="gone">
-+
-+            <com.google.android.material.textview.MaterialTextView
-+                android:id="@+id/bulk_summary"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:paddingStart="@dimen/margin_extra_large"
-+                android:paddingTop="@dimen/margin_medium"
-+                android:paddingEnd="@dimen/margin_extra_large"
-+                android:paddingBottom="@dimen/margin_medium"
-+                android:textAppearance="?attr/textAppearanceSubtitle1"
-+                tools:text="30 post mili · 27 taiyaar · 3 skip hongi (laal wali)" />
-+
-+            <androidx.recyclerview.widget.RecyclerView
-+                android:id="@+id/bulk_posts_list"
-+                android:layout_width="match_parent"
-+                android:layout_height="0dp"
-+                android:layout_weight="1" />
-+
-+            <LinearLayout
-+                android:id="@+id/bulk_bottom_layout"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:orientation="vertical"
-+                android:paddingStart="@dimen/margin_extra_large"
-+                android:paddingTop="@dimen/margin_medium"
-+                android:paddingEnd="@dimen/margin_extra_large"
-+                android:paddingBottom="@dimen/margin_medium">
-+
-+                <com.google.android.material.textview.MaterialTextView
-+                    android:id="@+id/bulk_progress"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    android:gravity="center"
-+                    android:textAppearance="?attr/textAppearanceSubtitle1"
-+                    android:visibility="gone"
-+                    tools:text="12/30 ho gayi" />
-+
-+                <ProgressBar
-+                    android:id="@+id/bulk_progress_bar"
-+                    style="?android:attr/progressBarStyleHorizontal"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginTop="@dimen/margin_small"
-+                    android:visibility="gone" />
-+
-+                <LinearLayout
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginTop="@dimen/margin_small"
-+                    android:gravity="center_vertical"
-+                    android:orientation="horizontal">
-+
-+                    <com.google.android.material.textview.MaterialTextView
-+                        android:layout_width="wrap_content"
-+                        android:layout_height="wrap_content"
-+                        android:text="@string/bulk_publish_gap_label"
-+                        android:textAppearance="?attr/textAppearanceBody2" />
-+
-+                    <com.google.android.material.chip.ChipGroup
-+                        android:id="@+id/bulk_gap_group"
-+                        android:layout_width="wrap_content"
-+                        android:layout_height="wrap_content"
-+                        android:layout_marginStart="@dimen/margin_medium"
-+                        app:selectionRequired="true"
-+                        app:singleSelection="true">
-+
-+                        <com.google.android.material.chip.Chip
-+                            android:id="@+id/bulk_gap_5"
-+                            style="@style/Widget.MaterialComponents.Chip.Choice"
-+                            android:layout_width="wrap_content"
-+                            android:layout_height="wrap_content"
-+                            android:checked="true"
-+                            android:text="5 min" />
-+
-+                        <com.google.android.material.chip.Chip
-+                            android:id="@+id/bulk_gap_10"
-+                            style="@style/Widget.MaterialComponents.Chip.Choice"
-+                            android:layout_width="wrap_content"
-+                            android:layout_height="wrap_content"
-+                            android:text="10 min" />
-+
-+                        <com.google.android.material.chip.Chip
-+                            android:id="@+id/bulk_gap_15"
-+                            style="@style/Widget.MaterialComponents.Chip.Choice"
-+                            android:layout_width="wrap_content"
-+                            android:layout_height="wrap_content"
-+                            android:text="15 min" />
-+
-+                    </com.google.android.material.chip.ChipGroup>
-+
-+                </LinearLayout>
-+
-+                <com.google.android.material.button.MaterialButton
-+                    android:id="@+id/bulk_publish_button"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    android:layout_marginTop="@dimen/margin_small"
-+                    android:text="@string/bulk_publish_publish_all" />
-+
-+                <com.google.android.material.button.MaterialButton
-+                    android:id="@+id/bulk_schedule_button"
-+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    android:text="@string/bulk_publish_schedule_all" />
-+
-+                <com.google.android.material.button.MaterialButton
-+                    android:id="@+id/bulk_stop_button"
-+                    style="@style/Widget.MaterialComponents.Button.TextButton"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="wrap_content"
-+                    android:text="@string/bulk_publish_stop"
-+                    android:visibility="gone" />
-+
-+            </LinearLayout>
-+
-+        </LinearLayout>
-+
-+    </LinearLayout>
-+
-+</androidx.coordinatorlayout.widget.CoordinatorLayout>
-diff --git a/WordPress/src/main/res/layout/bulk_publish_photo_row.xml b/WordPress/src/main/res/layout/bulk_publish_photo_row.xml
-new file mode 100644
-index 00000000..f6db9afe
---- /dev/null
-+++ b/WordPress/src/main/res/layout/bulk_publish_photo_row.xml
-@@ -0,0 +1,53 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Right News: Bulk Publish photo chooser row — thumbnail, file
-+     name, and the comment (slug + #number) under it. -->
-+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:tools="http://schemas.android.com/tools"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content"
-+    android:background="?attr/selectableItemBackground"
-+    android:clickable="true"
-+    android:focusable="true"
-+    android:gravity="center_vertical"
-+    android:orientation="horizontal"
-+    android:paddingStart="@dimen/margin_extra_large"
-+    android:paddingTop="@dimen/margin_medium"
-+    android:paddingEnd="@dimen/margin_extra_large"
-+    android:paddingBottom="@dimen/margin_medium">
-+
-+    <ImageView
-+        android:id="@+id/bulk_photo_thumb"
-+        android:layout_width="72dp"
-+        android:layout_height="54dp"
-+        android:contentDescription="@string/bulk_publish_choose_photo"
-+        android:scaleType="centerCrop" />
-+
-+    <LinearLayout
-+        android:layout_width="0dp"
-+        android:layout_height="wrap_content"
-+        android:layout_marginStart="@dimen/margin_medium"
-+        android:layout_weight="1"
-+        android:orientation="vertical">
-+
-+        <com.google.android.material.textview.MaterialTextView
-+            android:id="@+id/bulk_photo_name"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:ellipsize="end"
-+            android:maxLines="1"
-+            android:textAppearance="?attr/textAppearanceBody1"
-+            tools:text="Shimla Barfbari.jpg" />
-+
-+        <com.google.android.material.textview.MaterialTextView
-+            android:id="@+id/bulk_photo_comment"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:ellipsize="end"
-+            android:maxLines="1"
-+            android:textAppearance="?attr/textAppearanceBody2"
-+            android:textColor="?attr/wpColorOnSurfaceMedium"
-+            tools:text="Photo comment: shimla-barfbari #3" />
-+
-+    </LinearLayout>
-+
-+</LinearLayout>
-diff --git a/WordPress/src/main/res/layout/bulk_publish_post_row.xml b/WordPress/src/main/res/layout/bulk_publish_post_row.xml
-new file mode 100644
-index 00000000..c7bd3ecd
---- /dev/null
-+++ b/WordPress/src/main/res/layout/bulk_publish_post_row.xml
-@@ -0,0 +1,91 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Right News: Bulk Publish check row — batch number, photo
-+     thumbnail, title, slug, and the red problem / status line.
-+     Photo Chuno/Badlo opens the photo chooser; Retry shows on a
-+     failed post only. -->
-+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:tools="http://schemas.android.com/tools"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content"
-+    android:orientation="horizontal"
-+    android:paddingStart="@dimen/margin_extra_large"
-+    android:paddingTop="@dimen/margin_medium"
-+    android:paddingEnd="@dimen/margin_extra_large"
-+    android:paddingBottom="@dimen/margin_medium">
-+
-+    <com.google.android.material.textview.MaterialTextView
-+        android:id="@+id/bulk_post_number"
-+        android:layout_width="40dp"
-+        android:layout_height="wrap_content"
-+        android:gravity="center"
-+        android:textAppearance="?attr/textAppearanceSubtitle1"
-+        android:textStyle="bold"
-+        tools:text="#3" />
-+
-+    <ImageView
-+        android:id="@+id/bulk_post_photo"
-+        android:layout_width="72dp"
-+        android:layout_height="54dp"
-+        android:layout_marginStart="@dimen/margin_medium"
-+        android:contentDescription="@string/bulk_publish_choose_photo"
-+        android:scaleType="centerCrop" />
-+
-+    <LinearLayout
-+        android:layout_width="0dp"
-+        android:layout_height="wrap_content"
-+        android:layout_marginStart="@dimen/margin_medium"
-+        android:layout_weight="1"
-+        android:orientation="vertical">
-+
-+        <com.google.android.material.textview.MaterialTextView
-+            android:id="@+id/bulk_post_title"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:ellipsize="end"
-+            android:maxLines="2"
-+            android:textAppearance="?attr/textAppearanceBody1"
-+            android:textStyle="bold"
-+            tools:text="Shimla me barfbari se paryatak khush, sadkein band" />
-+
-+        <com.google.android.material.textview.MaterialTextView
-+            android:id="@+id/bulk_post_slug"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:ellipsize="end"
-+            android:maxLines="1"
-+            android:textAppearance="?attr/textAppearanceBody2"
-+            android:textColor="?attr/wpColorOnSurfaceMedium"
-+            tools:text="shimla-barfbari-paryatak-khush" />
-+
-+        <com.google.android.material.textview.MaterialTextView
-+            android:id="@+id/bulk_post_status"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:textAppearance="?attr/textAppearanceBody2"
-+            tools:text="Taiyaar" />
-+
-+        <LinearLayout
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:orientation="horizontal">
-+
-+            <com.google.android.material.button.MaterialButton
-+                android:id="@+id/bulk_post_photo_button"
-+                style="@style/Widget.MaterialComponents.Button.TextButton"
-+                android:layout_width="wrap_content"
-+                android:layout_height="wrap_content"
-+                android:text="@string/bulk_publish_change_photo" />
-+
-+            <com.google.android.material.button.MaterialButton
-+                android:id="@+id/bulk_post_retry_button"
-+                style="@style/Widget.MaterialComponents.Button.TextButton"
-+                android:layout_width="wrap_content"
-+                android:layout_height="wrap_content"
-+                android:text="@string/retry"
-+                android:visibility="gone" />
-+
-+        </LinearLayout>
-+
-+    </LinearLayout>
-+
-+</LinearLayout>
 diff --git a/WordPress/src/main/res/layout/desh_raj_modification_activity.xml b/WordPress/src/main/res/layout/desh_raj_modification_activity.xml
 new file mode 100644
-index 00000000..d7d30dc8
+index 00000000..195dcbaf
 --- /dev/null
 +++ b/WordPress/src/main/res/layout/desh_raj_modification_activity.xml
-@@ -0,0 +1,295 @@
+@@ -0,0 +1,251 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
 +    xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7998,50 +5590,6 @@ index 00000000..d7d30dc8
 +
 +                <com.google.android.material.switchmaterial.SwitchMaterial
 +                    android:id="@+id/require_all_fields_switch"
-+                    android:layout_width="wrap_content"
-+                    android:layout_height="wrap_content"
-+                    android:layout_gravity="center_vertical" />
-+
-+            </LinearLayout>
-+
-+            <!-- Right News: Bulk Publish — OFF hides the My Site card
-+                 and the Posts list entry. -->
-+            <LinearLayout
-+                android:id="@+id/bulk_publish_row"
-+                style="@style/MeListRowLayout">
-+
-+                <LinearLayout
-+                    android:layout_width="0dp"
-+                    android:layout_height="wrap_content"
-+                    android:layout_gravity="center_vertical"
-+                    android:layout_weight="1"
-+                    android:orientation="vertical"
-+                    android:paddingStart="@dimen/margin_extra_large"
-+                    android:paddingTop="@dimen/margin_extra_large"
-+                    android:paddingBottom="@dimen/margin_extra_large">
-+
-+                    <org.wordpress.android.widgets.WPTextView
-+                        android:id="@+id/bulk_publish_label"
-+                        android:layout_width="match_parent"
-+                        android:layout_height="wrap_content"
-+                        android:text="@string/desh_raj_bulk_publish_title"
-+                        android:textAlignment="viewStart"
-+                        android:textAppearance="?attr/textAppearanceSubtitle1" />
-+
-+                    <org.wordpress.android.widgets.WPTextView
-+                        android:id="@+id/bulk_publish_description"
-+                        android:layout_width="match_parent"
-+                        android:layout_height="wrap_content"
-+                        android:layout_marginTop="@dimen/margin_extra_small"
-+                        android:text="@string/desh_raj_bulk_publish_description"
-+                        android:textAlignment="viewStart"
-+                        android:textAppearance="?attr/textAppearanceBody2"
-+                        android:textColor="?attr/wpColorOnSurfaceMedium" />
-+
-+                </LinearLayout>
-+
-+                <com.google.android.material.switchmaterial.SwitchMaterial
-+                    android:id="@+id/bulk_publish_switch"
 +                    android:layout_width="wrap_content"
 +                    android:layout_height="wrap_content"
 +                    android:layout_gravity="center_vertical" />
@@ -8605,59 +6153,6 @@ index 00000000..94cbe493
 +    </androidx.constraintlayout.widget.ConstraintLayout>
 +
 +</com.google.android.material.card.MaterialCardView>
-diff --git a/WordPress/src/main/res/layout/my_site_bulk_publish_card.xml b/WordPress/src/main/res/layout/my_site_bulk_publish_card.xml
-new file mode 100644
-index 00000000..429a5b88
---- /dev/null
-+++ b/WordPress/src/main/res/layout/my_site_bulk_publish_card.xml
-@@ -0,0 +1,47 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Right News: Bulk Publish card on My Site, right below the Author
-+     Stats card. One button opens the Bulk Publish screen. Hidden
-+     while the Bulk Publish toggle in Desh Raj Modification is OFF. -->
-+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-+    xmlns:app="http://schemas.android.com/apk/res-auto"
-+    style="@style/WordPress.CardView.Unelevated"
-+    android:layout_width="match_parent"
-+    android:layout_height="wrap_content">
-+
-+    <LinearLayout
-+        android:id="@+id/my_site_bulk_publish_card"
-+        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        android:orientation="vertical"
-+        android:paddingStart="@dimen/margin_extra_large"
-+        android:paddingTop="@dimen/margin_large"
-+        android:paddingEnd="@dimen/margin_extra_large"
-+        android:paddingBottom="@dimen/margin_large">
-+
-+        <com.google.android.material.textview.MaterialTextView
-+            android:id="@+id/bulk_publish_card_title"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:text="@string/bulk_publish_title"
-+            android:textAppearance="?attr/textAppearanceSubtitle1"
-+            android:textStyle="bold" />
-+
-+        <com.google.android.material.textview.MaterialTextView
-+            android:id="@+id/bulk_publish_card_subtitle"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:layout_marginTop="@dimen/margin_small"
-+            android:text="@string/bulk_publish_card_subtitle"
-+            android:textAppearance="?attr/textAppearanceBody2"
-+            android:textColor="?attr/wpColorOnSurfaceMedium" />
-+
-+        <com.google.android.material.button.MaterialButton
-+            android:id="@+id/bulk_publish_card_button"
-+            android:layout_width="match_parent"
-+            android:layout_height="wrap_content"
-+            android:layout_marginTop="@dimen/margin_medium"
-+            android:text="@string/bulk_publish_title" />
-+
-+    </LinearLayout>
-+
-+</com.google.android.material.card.MaterialCardView>
 diff --git a/WordPress/src/main/res/layout/post_prepublishing_home_fragment.xml b/WordPress/src/main/res/layout/post_prepublishing_home_fragment.xml
 index ee69abe8..e82fa37c 100644
 --- a/WordPress/src/main/res/layout/post_prepublishing_home_fragment.xml
@@ -8999,29 +6494,11 @@ index 160d404f..a98731cf 100644
 +        tools:ignore="AlwaysShowAction" />
 +
  </menu>
-diff --git a/WordPress/src/main/res/menu/posts_and_pages_list_menu.xml b/WordPress/src/main/res/menu/posts_and_pages_list_menu.xml
-index c30bcc2f..6ab37678 100644
---- a/WordPress/src/main/res/menu/posts_and_pages_list_menu.xml
-+++ b/WordPress/src/main/res/menu/posts_and_pages_list_menu.xml
-@@ -9,6 +9,13 @@
-         app:actionLayout="@layout/author_filter_spinner"
-         app:showAsAction="always"/>
- 
-+    <!-- Right News: Bulk Publish entry (Posts list only; hidden in
-+         Pages and while the Bulk Publish toggle is OFF) -->
-+    <item
-+        android:id="@+id/bulk_publish_menu_item"
-+        android:title="@string/bulk_publish_title"
-+        app:showAsAction="never"/>
-+
-     <item
-         android:id="@+id/toggle_search"
-         android:icon="@drawable/ic_search_white_24dp"
 diff --git a/WordPress/src/main/res/values/strings.xml b/WordPress/src/main/res/values/strings.xml
-index 443a5b8d..d68e72dd 100644
+index 443a5b8d..e84ecb87 100644
 --- a/WordPress/src/main/res/values/strings.xml
 +++ b/WordPress/src/main/res/values/strings.xml
-@@ -2713,6 +2713,96 @@
+@@ -2713,6 +2713,39 @@
      <!--Me-->
      <string name="me_profile_photo">Profile Photo</string>
      <string name="me_btn_app_settings">App Settings</string>
@@ -9029,7 +6506,7 @@ index 443a5b8d..d68e72dd 100644
 +    <string name="desh_raj_modification_title">Desh Raj Modification</string>
 +    <string name="desh_raj_meta_title">Desh Raj Meta</string>
 +    <string name="desh_raj_meta_description">Automatically fills slug, tags and categories from the Desh Raj Meta block in your article.</string>
-+    <string name="desh_raj_meta_example">Desh Raj Meta\nslug: shimla-barfbari-paryatak-bheed\ntags: Shimla Snowfall, Tourism\ncategories: Himachal, National</string>
++    <string name="desh_raj_meta_example">Desh Raj Meta\nnumber: 1\nslug: shimla-barfbari-paryatak-bheed\ntags: Shimla Snowfall, Tourism\ncategories: Himachal, National</string>
 +    <string name="desh_raj_auto_featured_image_title">Auto-attach featured image</string>
 +    <string name="desh_raj_auto_featured_image_description">Finds the featured image in Downloads by the number in the photo\'s comment, or by slug name.</string>
 +    <string name="desh_raj_meta_copy">Copy</string>
@@ -9038,63 +6515,6 @@ index 443a5b8d..d68e72dd 100644
 +    <string name="desh_raj_author_stats_description">Shows author-wise post counts, graph and post list on the home screen.</string>
 +    <string name="desh_raj_require_all_fields_title">Require all fields to publish</string>
 +    <string name="desh_raj_require_all_fields_description">Slug, tags, categories and featured image must be set before publishing.</string>
-+    <string name="desh_raj_bulk_publish_title">Bulk Publish</string>
-+    <string name="desh_raj_bulk_publish_description">Paste many posts at once, match photos by number, and publish or schedule them together.</string>
-+    <!--Right News: Bulk Publish-->
-+    <string name="bulk_publish_title">Bulk Publish</string>
-+    <string name="bulk_publish_card_subtitle">Paste many posts, match photos by number, publish together.</string>
-+    <string name="bulk_publish_paste_hint">Saari news yahan paste karo. Har news ke beech me --- lagao, aur har news ke end me Desh Raj Meta block me number: 1, number: 2 is tarah number do. Photo ke comment me #1, #2 hoga to photo khud jud jayegi.</string>
-+    <string name="bulk_publish_paste_label">News paste karo</string>
-+    <string name="bulk_publish_make_posts">Post Banao</string>
-+    <string name="bulk_publish_paste_empty">Pehle news paste karo, phir Post Banao dabao.</string>
-+    <string name="bulk_publish_no_posts_found">Koi post nahi mili. Har news ke beech me --- aur end me Desh Raj Meta block check karo.</string>
-+    <string name="bulk_publish_permission_needed">Downloads ki photo dekhne ke liye photo permission chahiye.</string>
-+    <string name="bulk_publish_permission_button">Photo Permission Do</string>
-+    <string name="bulk_publish_checking">Post aur photo check ho rahe hain…</string>
-+    <string name="bulk_publish_summary">%1$d post mili · %2$d taiyaar · %3$d skip hongi (laal wali)</string>
-+    <string name="bulk_publish_publish_all">Sab Publish Karo</string>
-+    <string name="bulk_publish_schedule_all">Time Gap Se Schedule Karo</string>
-+    <string name="bulk_publish_gap_label">Har post ke beech gap:</string>
-+    <string name="bulk_publish_gap_minutes">%1$d min</string>
-+    <string name="bulk_publish_progress">%1$d/%2$d ho gayi</string>
-+    <string name="bulk_publish_stop">Roko</string>
-+    <string name="bulk_publish_confirm_publish_title">Publish shuru karun?</string>
-+    <string name="bulk_publish_confirm_publish_message">%1$d post publish hongi. %2$d laal wali post skip hongi.</string>
-+    <string name="bulk_publish_confirm_schedule_title">Schedule shuru karun?</string>
-+    <string name="bulk_publish_confirm_schedule_message">%1$d post schedule hongi, har %2$d minute ke gap se. Pehli post %3$s par, aakhri %4$s par jayegi. %5$d laal wali post skip hongi. Schedule WordPress par jayegi, phone band ho tab bhi post publish hogi.</string>
-+    <string name="bulk_publish_confirm_start">Shuru Karo</string>
-+    <string name="bulk_publish_done_summary">%1$d post ho gayi, %2$d fail hui. Fail wali par Retry dabao.</string>
-+    <string name="bulk_publish_all_done">Sab post ho gayi.</string>
-+    <string name="bulk_publish_stopped">Rok diya. Baaki post nahi gayi.</string>
-+    <string name="bulk_publish_running_wait">Publish chal raha hai, khatm hone tak ruk jao.</string>
-+    <string name="bulk_publish_choose_photo">Photo Chuno</string>
-+    <string name="bulk_publish_change_photo">Photo Badlo</string>
-+    <string name="bulk_publish_choose_photo_title">Post #%1$d ke liye photo chuno</string>
-+    <string name="bulk_publish_no_photo">Photo nahi mili</string>
-+    <string name="bulk_publish_photo_used">Post #%1$d me lagi hai</string>
-+    <string name="bulk_publish_photo_number">Photo comment: %1$s</string>
-+    <string name="bulk_publish_status_ready">Taiyaar</string>
-+    <string name="bulk_publish_status_uploading">Ja rahi hai…</string>
-+    <string name="bulk_publish_status_published">Publish ho gayi</string>
-+    <string name="bulk_publish_status_scheduled">Schedule ho gayi · %1$s</string>
-+    <string name="bulk_publish_status_failed">Fail ho gayi</string>
-+    <string name="bulk_publish_status_skipped">Skip hogi</string>
-+    <string name="bulk_publish_issue_no_title">Title nahi mila</string>
-+    <string name="bulk_publish_issue_no_content">News ka text khaali hai</string>
-+    <string name="bulk_publish_issue_no_slug">Meta me slug nahi hai</string>
-+    <string name="bulk_publish_issue_no_tags">Meta me tags nahi hain</string>
-+    <string name="bulk_publish_issue_no_categories">Meta me categories nahi hain</string>
-+    <string name="bulk_publish_issue_category_not_found">Category site par nahi mili: %1$s</string>
-+    <string name="bulk_publish_issue_category_partially_not_found">Kuch category site par nahi mili: %1$s</string>
-+    <string name="bulk_publish_issue_no_photo">Photo nahi mili — Photo Chuno dabakar lagao</string>
-+    <string name="bulk_publish_issue_duplicate_photo">Is number ki kai photo hain — Photo Badlo dabakar sahi photo confirm karo</string>
-+    <string name="bulk_publish_issue_duplicate_number">Ye number do post me hai — photo confirm karo</string>
-+    <string name="bulk_publish_issue_no_number">Meta me number nahi hai</string>
-+    <string name="bulk_publish_error_create_failed">Post nahi ban payi</string>
-+    <string name="bulk_publish_error_photo_queue_failed">Photo upload shuru nahi hua</string>
-+    <string name="bulk_publish_error_upload_failed">Upload fail ho gaya. Internet check karke Retry dabao.</string>
-+    <string name="bulk_publish_error_timeout">Time zyada lag gaya. Internet check karke Retry dabao.</string>
-+    <string name="bulk_publish_site_label">Site: %1$s</string>
 +    <!--Right News: Author Stats (wp-json)-->
 +    <string name="author_stats_title">Author Stats</string>
 +    <string name="author_stats_error_title">Couldn\'t load author stats</string>
@@ -9118,7 +6538,7 @@ index 443a5b8d..d68e72dd 100644
      <string name="me_btn_experimental_features">Experimental Features</string>
      <string name="me_btn_help_and_support">Help &amp; Support</string>
      <string name="me_btn_share">Share WordPress with a friend</string>
-@@ -3723,7 +3813,9 @@
+@@ -3723,7 +3756,9 @@
  
      <!-- Prepublishing Nudges -->
      <string name="prepublishing_nudges_publish_action">Publish Date</string>
@@ -9128,7 +6548,7 @@ index 443a5b8d..d68e72dd 100644
      <string name="prepublishing_nudges_categories_action">Categories</string>
      <string name="prepublishing_nudges_social_action">Social sharing</string>
      <string name="prepublishing_nudges_home_header_publishing_to">Publishing to</string>
-@@ -3738,6 +3830,8 @@
+@@ -3738,6 +3773,8 @@
      <string name="prepublishing_tags_description">Tags help tell readers what a post is about</string>
      <string name="prepublishing_nudges_home_tags_not_set">Not set</string>
      <string name="prepublishing_nudges_home_categories_not_set">Not set</string>
@@ -9137,7 +6557,7 @@ index 443a5b8d..d68e72dd 100644
      <string name="prepublishing_nudges_toolbar_title_categories">Categories</string>
      <string name="prepublishing_nudges_toolbar_title_add_categories">Add New Category</string>
      <string name="prepublishing_nudges_add_category_button">Add Category</string>
-@@ -4424,6 +4518,8 @@ translators: %s: Select control option value e.g: "Auto, 25%". -->
+@@ -4424,6 +4461,8 @@ translators: %s: Select control option value e.g: "Auto, 25%". -->
      <string name="personalization_screen_tab_shortcuts_inactive_shortcuts">Inactive Shortcuts</string>
      <string name="personalization_screen_stats_card_title" translatable="false">@string/my_site_todays_stat_card_title</string>
      <string name="personalization_screen_stats_card_description">Views, Visitors and likes</string>
@@ -9147,10 +6567,10 @@ index 443a5b8d..d68e72dd 100644
      <string name="personalization_screen_draft_posts_card_description">Your recent draft posts.</string>
      <string name="personalization_screen_scheduled_posts_card_title">Scheduled posts</string>
 diff --git a/WordPress/src/test/java/org/wordpress/android/ui/mysite/cards/dashboard/CardsViewModelSliceTest.kt b/WordPress/src/test/java/org/wordpress/android/ui/mysite/cards/dashboard/CardsViewModelSliceTest.kt
-index a53d61c8..9a74ab7a 100644
+index a53d61c8..76b98643 100644
 --- a/WordPress/src/test/java/org/wordpress/android/ui/mysite/cards/dashboard/CardsViewModelSliceTest.kt
 +++ b/WordPress/src/test/java/org/wordpress/android/ui/mysite/cards/dashboard/CardsViewModelSliceTest.kt
-@@ -37,11 +37,13 @@ import org.wordpress.android.fluxc.tools.FormattableContent
+@@ -37,6 +37,7 @@ import org.wordpress.android.fluxc.tools.FormattableContent
  import org.wordpress.android.fluxc.utils.PreferenceUtils.PreferenceUtilsWrapper
  import org.wordpress.android.ui.mysite.cards.dashboard.activity.ActivityLogCardViewModelSlice
  import org.wordpress.android.ui.mysite.cards.dashboard.activity.DashboardActivityLogCardFeatureUtils
@@ -9158,13 +6578,7 @@ index a53d61c8..9a74ab7a 100644
  import org.wordpress.android.ui.mysite.cards.dashboard.pages.PagesCardViewModelSlice
  import org.wordpress.android.ui.mysite.cards.dashboard.posts.PostsCardViewModelSlice
  import org.wordpress.android.ui.mysite.cards.dashboard.todaysstats.TodaysStatsViewModelSlice
- import org.wordpress.android.ui.mysite.cards.dynamiccard.DynamicCardsViewModelSlice
- import org.wordpress.android.ui.prefs.AppPrefsWrapper
-+import org.wordpress.android.ui.prefs.DeshRajPrefs
- import org.wordpress.android.util.BuildConfigWrapper
- import org.wordpress.android.util.config.DynamicDashboardCardsFeatureConfig
- import org.wordpress.android.viewmodel.Event
-@@ -230,6 +232,9 @@ class CardsViewModelSliceTest : BaseUnitTest() {
+@@ -230,6 +231,9 @@ class CardsViewModelSliceTest : BaseUnitTest() {
      @Mock
      private lateinit var todaysStatsViewModelSlice: TodaysStatsViewModelSlice
  
@@ -9174,17 +6588,7 @@ index a53d61c8..9a74ab7a 100644
      @Mock
      private lateinit var postsCardViewModelSlice: PostsCardViewModelSlice
  
-@@ -248,6 +253,9 @@ class CardsViewModelSliceTest : BaseUnitTest() {
-     @Mock
-     lateinit var cardTracker: CardsTracker
- 
-+    @Mock
-+    lateinit var deshRajPrefs: DeshRajPrefs
-+
-     private lateinit var viewModelSlice: CardViewModelSlice
- 
-     private lateinit var defaultFetchCardsPayload: FetchCardsPayload
-@@ -271,6 +279,7 @@ class CardsViewModelSliceTest : BaseUnitTest() {
+@@ -271,6 +275,7 @@ class CardsViewModelSliceTest : BaseUnitTest() {
          whenever(dynamicCardsViewModelSlice.topDynamicCards).thenReturn(MutableLiveData())
          whenever(dynamicCardsViewModelSlice.bottomDynamicCards).thenReturn(MutableLiveData())
          whenever(todaysStatsViewModelSlice.uiModel).thenReturn(MutableLiveData())
@@ -9192,7 +6596,7 @@ index a53d61c8..9a74ab7a 100644
          whenever(pagesCardViewModelSlice.uiModel).thenReturn(MutableLiveData())
          whenever(postsCardViewModelSlice.uiModel).thenReturn(MutableLiveData())
          whenever(activityLogCardViewModelSlice.uiModel).thenReturn(MutableLiveData())
-@@ -284,11 +293,13 @@ class CardsViewModelSliceTest : BaseUnitTest() {
+@@ -284,6 +289,7 @@ class CardsViewModelSliceTest : BaseUnitTest() {
              pagesCardViewModelSlice,
              dynamicCardsViewModelSlice,
              todaysStatsViewModelSlice,
@@ -9200,13 +6604,6 @@ index a53d61c8..9a74ab7a 100644
              postsCardViewModelSlice,
              activityLogCardViewModelSlice,
              preferenceUtilsWrapper,
-             buildConfigWrapper,
--            cardTracker
-+            cardTracker,
-+            deshRajPrefs
-         )
-         defaultFetchCardsPayload = FetchCardsPayload(
-             siteModel,
 diff --git a/WordPress/src/test/java/org/wordpress/android/ui/mysite/cards/dashboard/authorstats/AuthorStatsApiTest.kt b/WordPress/src/test/java/org/wordpress/android/ui/mysite/cards/dashboard/authorstats/AuthorStatsApiTest.kt
 new file mode 100644
 index 00000000..b2681a32
@@ -9746,10 +7143,10 @@ index 00000000..b2681a32
 +}
 diff --git a/WordPress/src/test/java/org/wordpress/android/ui/posts/PostMetaParserTest.kt b/WordPress/src/test/java/org/wordpress/android/ui/posts/PostMetaParserTest.kt
 new file mode 100644
-index 00000000..6af35a7a
+index 00000000..fe181420
 --- /dev/null
 +++ b/WordPress/src/test/java/org/wordpress/android/ui/posts/PostMetaParserTest.kt
-@@ -0,0 +1,268 @@
+@@ -0,0 +1,231 @@
 +package org.wordpress.android.ui.posts
 +
 +import org.junit.Assert.assertEquals
@@ -9980,43 +7377,6 @@ index 00000000..6af35a7a
 +        assertEquals(listOf("Delhi", "Test"), result.meta.tags)
 +    }
 +
-+    @Test
-+    fun `number line is parsed and stripped with the meta block`() {
-+        val content = "<p>khabar</p>\nDesh Raj Meta\nnumber: 3\n" +
-+            "slug: delhi-test\ntags: Delhi, Test\ncategories: Delhi"
-+        val result = parser.parse(content)
-+        assertEquals(3, result.meta.number)
-+        assertEquals("delhi-test", result.meta.slug)
-+        assertTrue(!result.cleanedContent.contains("number"))
-+        assertTrue(!result.cleanedContent.contains("Desh Raj Meta"))
-+    }
-+
-+    @Test
-+    fun `hash number and title lines are parsed`() {
-+        val content = "khabar text\nDesh Raj Meta\nnumber: #12\n" +
-+            "title: Delhi me barish se sadkein band\nslug: delhi-barish"
-+        val result = parser.parse(content)
-+        assertEquals(12, result.meta.number)
-+        assertEquals("Delhi me barish se sadkein band", result.meta.title)
-+        assertEquals("delhi-barish", result.meta.slug)
-+    }
-+
-+    @Test
-+    fun `invalid number is ignored not crashed`() {
-+        val content = "khabar\nDesh Raj Meta\nnumber: teen\nslug: delhi-test"
-+        val result = parser.parse(content)
-+        assertNull(result.meta.number)
-+        assertEquals("delhi-test", result.meta.slug)
-+    }
-+
-+    @Test
-+    fun `single line meta with number is parsed`() {
-+        val content = "Body\n[//]: # (Desh Raj Meta number: 7 slug: md-test " +
-+            "tags: Delhi categories: Delhi)"
-+        val result = parser.parse(content)
-+        assertEquals(7, result.meta.number)
-+        assertEquals("md-test", result.meta.slug)
-+    }
 +}
 diff --git a/WordPress/src/test/java/org/wordpress/android/ui/posts/PrepublishingHomeViewModelTest.kt b/WordPress/src/test/java/org/wordpress/android/ui/posts/PrepublishingHomeViewModelTest.kt
 index cc7de721..69c589d5 100644
@@ -10439,252 +7799,6 @@ index cc7de721..69c589d5 100644
  
      private fun getButtonUiState(): ButtonUiState? {
          return viewModel.uiState.value?.filterIsInstance(ButtonUiState::class.java)?.first()
-diff --git a/WordPress/src/test/java/org/wordpress/android/ui/posts/bulk/BulkPublishParserTest.kt b/WordPress/src/test/java/org/wordpress/android/ui/posts/bulk/BulkPublishParserTest.kt
-new file mode 100644
-index 00000000..0cd3ea3e
---- /dev/null
-+++ b/WordPress/src/test/java/org/wordpress/android/ui/posts/bulk/BulkPublishParserTest.kt
-@@ -0,0 +1,240 @@
-+package org.wordpress.android.ui.posts.bulk
-+
-+import org.junit.Assert.assertEquals
-+import org.junit.Assert.assertFalse
-+import org.junit.Assert.assertNull
-+import org.junit.Assert.assertTrue
-+import org.junit.Before
-+import org.junit.Test
-+import org.wordpress.android.ui.posts.PostMeta
-+import org.wordpress.android.ui.posts.PostMetaParser
-+
-+class BulkPublishParserTest {
-+    private lateinit var parser: BulkPublishParser
-+
-+    @Before
-+    fun setUp() {
-+        parser = BulkPublishParser(PostMetaParser())
-+    }
-+
-+    private fun post(number: Int, slug: String): String =
-+        "Shimla me barfbari se paryatak khush hue number $number\n\n" +
-+            "**Shimla News:** Summary paragraph yahan hai jo khabar batata hai.\n\n" +
-+            "## Dusra heading yahan aayega\n\n" +
-+            "Body paragraph yahan hai.\n\n" +
-+            "Desh Raj Meta\n" +
-+            "number: $number\n" +
-+            "slug: $slug\n" +
-+            "tags: Shimla Snowfall, Tourism\n" +
-+            "categories: Himachal, National"
-+
-+    @Test
-+    fun `batch splits on separator and parses meta numbers`() {
-+        val drafts = parser.parseBatch(post(1, "shimla-ek") + "\n---\n" + post(2, "shimla-do"))
-+        assertEquals(2, drafts.size)
-+        assertEquals(1, drafts[0].meta.number)
-+        assertEquals(2, drafts[1].meta.number)
-+        assertEquals("shimla-ek", drafts[0].meta.slug)
-+        assertEquals(listOf("Himachal", "National"), drafts[0].meta.categories)
-+        assertTrue(drafts[0].title.startsWith("Shimla me barfbari"))
-+        assertFalse(drafts[0].contentHtml.contains("Desh Raj Meta"))
-+        assertFalse(drafts[0].contentHtml.contains("number:"))
-+    }
-+
-+    @Test
-+    fun `batch splits on meta blocks without separator`() {
-+        val drafts = parser.parseBatch(post(1, "shimla-ek") + "\n\n" + post(2, "shimla-do"))
-+        assertEquals(2, drafts.size)
-+        assertEquals(1, drafts[0].meta.number)
-+        assertEquals(2, drafts[1].meta.number)
-+    }
-+
-+    @Test
-+    fun `markdown heading title and blocks are converted`() {
-+        val text = "# Delhi me tez barish se sadkein band hui\n\n" +
-+            "**Delhi News:** Summary yahan hai.\n\n" +
-+            "## Mausam vibhag ki chetaavni\n\n" +
-+            "Body **bold** text.\n\n" +
-+            "Desh Raj Meta\nnumber: 5\nslug: delhi-barish\n" +
-+            "tags: Delhi Rain\ncategories: Delhi"
-+        val drafts = parser.parseBatch(text)
-+        assertEquals(1, drafts.size)
-+        assertEquals("Delhi me tez barish se sadkein band hui", drafts[0].title)
-+        assertTrue(drafts[0].contentHtml.contains("<!-- wp:paragraph -->"))
-+        assertTrue(drafts[0].contentHtml.contains("<strong>Delhi News:</strong>"))
-+        assertTrue(drafts[0].contentHtml.contains("<!-- wp:heading {\"level\":2} -->"))
-+        assertTrue(drafts[0].contentHtml.contains("<strong>bold</strong>"))
-+    }
-+
-+    @Test
-+    fun `summary lead alone is not taken as title`() {
-+        val text = "**Shimla News:** Summary paragraph jo title nahi hai, " +
-+            "ye khabar ka pehla paragraph hai.\n\n" +
-+            "Desh Raj Meta\nnumber: 1\nslug: shimla-test\ntags: Test\ncategories: Himachal"
-+        val drafts = parser.parseBatch(text)
-+        assertEquals("", drafts[0].title)
-+    }
-+
-+    @Test
-+    fun `meta title wins over first line`() {
-+        val text = "Pehli line title jaisi hai yahan par\n\n" +
-+            "Body paragraph yahan hai jo khabar batata hai.\n\n" +
-+            "Desh Raj Meta\nnumber: 1\ntitle: Asli title meta se aaya hai\n" +
-+            "slug: test-slug\ntags: Test\ncategories: National"
-+        val drafts = parser.parseBatch(text)
-+        assertEquals("Asli title meta se aaya hai", drafts[0].title)
-+        assertFalse(drafts[0].contentHtml.contains("Pehli line"))
-+    }
-+
-+    @Test
-+    fun `frontmatter post stays together`() {
-+        val text = "---\nnumber: 4\nslug: front-test\ntags: Test\ncategories: National\n---\n" +
-+            "Frontmatter wali khabar ka title yahan hai\n\n" +
-+            "Body paragraph yahan hai."
-+        val drafts = parser.parseBatch(text)
-+        assertEquals(1, drafts.size)
-+        assertEquals(4, drafts[0].meta.number)
-+        assertEquals("front-test", drafts[0].meta.slug)
-+    }
-+
-+    @Test
-+    fun `photo comment with only number parses`() {
-+        // SmartCopy now writes only "#N" in the comment, no slug.
-+        val (slugPart, number) = BulkPhotoCandidate.parseComment("#3")
-+        assertEquals("", slugPart)
-+        assertEquals(3, number)
-+    }
-+
-+    @Test
-+    fun `older photo comment with slug and number still parses`() {
-+        val (slugPart, number) = BulkPhotoCandidate.parseComment("himachal-barfbari #3")
-+        assertEquals("himachal-barfbari", slugPart)
-+        assertEquals(3, number)
-+        val (plainSlug, plainNumber) = BulkPhotoCandidate.parseComment("himachal-barfbari")
-+        assertEquals("himachal-barfbari", plainSlug)
-+        assertNull(plainNumber)
-+    }
-+
-+    private fun photo(
-+        id: Long,
-+        name: String,
-+        comments: List<String>
-+    ) = BulkPhotoCandidate(
-+        id = id,
-+        uriString = "content://media/$id",
-+        displayName = name,
-+        mimeType = "image/jpeg",
-+        commentValues = comments,
-+        dateAddedSeconds = id
-+    )
-+
-+    private fun draft(number: Int?, slug: String?) = BulkPostDraft(
-+        index = 0,
-+        title = "Title yahan hai jo kaafi lamba hai",
-+        contentHtml = "<!-- wp:paragraph --><p>Body</p><!-- /wp:paragraph -->",
-+        meta = PostMeta(
-+            slug = slug,
-+            tags = listOf("Test"),
-+            categories = listOf("National"),
-+            number = number
-+        )
-+    )
-+
-+    @Test
-+    fun `number match wins over slug match`() {
-+        val drafts = listOf(draft(3, "shimla-barfbari"))
-+        val photos = listOf(
-+            photo(2, "Shimla Barfbari.jpg", emptyList()),
-+            photo(1, "IMG_1.jpg", listOf("#3"))
-+        )
-+        val assignments = BulkPhotoMatcher.match(drafts, photos)
-+        assertEquals(1L, assignments[0].photo?.id)
-+        assertEquals(BulkPhotoMatchType.NUMBER, assignments[0].matchType)
-+    }
-+
-+    @Test
-+    fun `slug filename fallback when no number photo`() {
-+        val drafts = listOf(draft(3, "shimla-barfbari"))
-+        val photos = listOf(photo(2, "Shimla Barfbari.jpg", emptyList()))
-+        val assignments = BulkPhotoMatcher.match(drafts, photos)
-+        assertEquals(2L, assignments[0].photo?.id)
-+        assertEquals(BulkPhotoMatchType.SLUG, assignments[0].matchType)
-+    }
-+
-+    @Test
-+    fun `older comment slug fallback still matches`() {
-+        val drafts = listOf(draft(null, "shimla-barfbari"))
-+        val photos = listOf(photo(2, "IMG_9.jpg", listOf("shimla-barfbari")))
-+        val assignments = BulkPhotoMatcher.match(drafts, photos)
-+        assertEquals(2L, assignments[0].photo?.id)
-+        assertEquals(BulkPhotoMatchType.SLUG, assignments[0].matchType)
-+    }
-+
-+    @Test
-+    fun `one photo never goes to two posts`() {
-+        val drafts = listOf(draft(1, "ek-slug"), draft(1, "do-slug"))
-+        val photos = listOf(photo(9, "IMG_1.jpg", listOf("#1")))
-+        val assignments = BulkPhotoMatcher.match(drafts, photos)
-+        assertEquals(9L, assignments[0].photo?.id)
-+        assertNull(assignments[1].photo)
-+    }
-+
-+    @Test
-+    fun `duplicate number photos are flagged newest preselected`() {
-+        val drafts = listOf(draft(3, "shimla-barfbari"))
-+        val photos = listOf(
-+            photo(5, "new.jpg", listOf("#3")),
-+            photo(4, "old.jpg", listOf("#3"))
-+        )
-+        val assignments = BulkPhotoMatcher.match(drafts, photos)
-+        assertEquals(5L, assignments[0].photo?.id)
-+        assertEquals(2, assignments[0].duplicateNumberPhotos.size)
-+        val validation = BulkPublishValidator.validate(
-+            draft = drafts[0],
-+            assignment = assignments[0],
-+            siteCategoryNamesLowercase = setOf("national"),
-+            duplicatePostNumbers = emptySet(),
-+            photoConfirmed = false,
-+            requireAllFields = true
-+        )
-+        assertFalse(validation.canPublish)
-+        val confirmed = BulkPublishValidator.validate(
-+            draft = drafts[0],
-+            assignment = assignments[0],
-+            siteCategoryNamesLowercase = setOf("national"),
-+            duplicatePostNumbers = emptySet(),
-+            photoConfirmed = true,
-+            requireAllFields = true
-+        )
-+        assertTrue(confirmed.canPublish)
-+    }
-+
-+    @Test
-+    fun `missing photo and missing number validation`() {
-+        val noPhoto = BulkPublishValidator.validate(
-+            draft = draft(3, "shimla-barfbari"),
-+            assignment = BulkPhotoAssignment(null, BulkPhotoMatchType.NONE),
-+            siteCategoryNamesLowercase = setOf("national"),
-+            duplicatePostNumbers = emptySet(),
-+            photoConfirmed = false,
-+            requireAllFields = true
-+        )
-+        assertFalse(noPhoto.canPublish)
-+        assertTrue(BulkPostIssue.NO_PHOTO in noPhoto.issues)
-+
-+        val noNumber = BulkPublishValidator.validate(
-+            draft = draft(null, "shimla-barfbari"),
-+            assignment = BulkPhotoAssignment(
-+                photo(1, "Shimla Barfbari.jpg", emptyList()),
-+                BulkPhotoMatchType.SLUG
-+            ),
-+            siteCategoryNamesLowercase = setOf("national"),
-+            duplicatePostNumbers = emptySet(),
-+            photoConfirmed = false,
-+            requireAllFields = true
-+        )
-+        // Number missing but slug photo matched: warning only.
-+        assertTrue(noNumber.canPublish)
-+        assertTrue(BulkPostIssue.NO_NUMBER in noNumber.issues)
-+    }
-+}
 diff --git a/WordPress/src/test/java/org/wordpress/android/ui/posts/editor/StorePostViewModelTest.kt b/WordPress/src/test/java/org/wordpress/android/ui/posts/editor/StorePostViewModelTest.kt
 index 391f9c00..6f8a97ed 100644
 --- a/WordPress/src/test/java/org/wordpress/android/ui/posts/editor/StorePostViewModelTest.kt
