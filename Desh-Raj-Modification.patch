@@ -69,8 +69,61 @@ index 175a865f..02d2e661 100644
      implementation(libs.google.mlkit.barcode.scanning.common)
      implementation(libs.google.mlkit.text.recognition)
      implementation(libs.google.mlkit.barcode.scanning.main)
+diff --git a/WordPress/google-services.json-example b/WordPress/google-services.json-example
+index feadc8cb..c5c03da3 100644
+--- a/WordPress/google-services.json-example
++++ b/WordPress/google-services.json-example
+@@ -171,6 +171,48 @@
+           "status": 1
+         }
+       }
++    },
++    {
++      "client_info": {
++        "mobilesdk_app_id": "1:123:android:abc",
++        "android_client_info": {
++          "package_name": "jetpack.blogger"
++        }
++      },
++      "oauth_client": [
++        {
++          "client_id": "123-abc.apps.googleusercontent.com",
++          "client_type": 3
++        },
++        {
++          "client_id": "",
++          "client_type": 1,
++          "android_info": {
++            "package_name": "jetpack.blogger",
++            "certificate_hash": ""
++          }
++        }
++      ],
++      "api_key": [
++        {
++          "current_key": ""
++        }
++      ],
++      "services": {
++        "analytics_service": {
++          "status": 2,
++          "analytics_property": {
++            "tracking_id": ""
++          }
++        },
++        "appinvite_service": {
++          "status": 1,
++          "other_platform_oauth_client": []
++        },
++        "ads_service": {
++          "status": 1
++        }
++      }
+     }
+   ],
+   "configuration_version": "1"
 diff --git a/WordPress/src/debug/res/xml/shortcuts.xml b/WordPress/src/debug/res/xml/shortcuts.xml
-index 890b6ad3..fe773ba9 100644
+index 890b6ad3..d22fef2e 100644
 --- a/WordPress/src/debug/res/xml/shortcuts.xml
 +++ b/WordPress/src/debug/res/xml/shortcuts.xml
 @@ -6,7 +6,7 @@
@@ -78,7 +131,7 @@ index 890b6ad3..fe773ba9 100644
              android:action="android.intent.action.VIEW"
              android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
 -            android:targetPackage="org.wordpress.android.prealpha">
-+            android:targetPackage="org.wordpress.android">
++            android:targetPackage="jetpack.blogger">
              <extra
                  android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
                  android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_STATS"/>
@@ -87,7 +140,7 @@ index 890b6ad3..fe773ba9 100644
              android:action="android.intent.action.VIEW"
              android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
 -            android:targetPackage="org.wordpress.android.prealpha">
-+            android:targetPackage="org.wordpress.android">
++            android:targetPackage="jetpack.blogger">
              <extra
                  android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
                  android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_NOTIFICATIONS"/>
@@ -96,7 +149,7 @@ index 890b6ad3..fe773ba9 100644
              android:action="android.intent.action.VIEW"
              android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
 -            android:targetPackage="org.wordpress.android.prealpha">
-+            android:targetPackage="org.wordpress.android">
++            android:targetPackage="jetpack.blogger">
              <extra
                  android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
                  android:value="org.wordpress.android.ui.ShortcutsNavigator.CREATE_NEW_POST"/>
