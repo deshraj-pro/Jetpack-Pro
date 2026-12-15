@@ -319,7 +319,7 @@ index 54d7ed6d..25932f62 100644
          AnalyticsTracker.track(AnalyticsTracker.Stat.OPENED_APP_SETTINGS);
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/blogger/BloggerApi.kt b/WordPress/src/main/java/org/wordpress/android/ui/blogger/BloggerApi.kt
 new file mode 100644
-index 00000000..a7b92cda
+index 00000000..30834546
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/blogger/BloggerApi.kt
 @@ -0,0 +1,680 @@
@@ -931,7 +931,7 @@ index 00000000..a7b92cda
 +        }
 +        try {
 +            httpClient.newCall(requestBuilder.build()).execute().use { response ->
-+                val text = response.body?.string().orEmpty()
++                val text = response.body.string()
 +                if (!response.isSuccessful) {
 +                    throw errorFor(response.code, text)
 +                }
@@ -2768,10 +2768,16 @@ index 00000000..a382522d
 +}
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/blogger/BloggerPrefs.kt b/WordPress/src/main/java/org/wordpress/android/ui/blogger/BloggerPrefs.kt
 new file mode 100644
-index 00000000..7ac09cde
+index 00000000..393a8415
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/blogger/BloggerPrefs.kt
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,137 @@
++// EncryptedSharedPreferences/MasterKeys are deprecated in security-crypto 1.1.0,
++// but they are still the app's established pattern for storing secrets
++// (see ApplicationPasswordsStore in FluxC) and keep the token encrypted
++// at rest. Suppress only the deprecation warning; nothing else.
++@file:Suppress("DEPRECATION")
++
 +package org.wordpress.android.ui.blogger
 +
 +import android.content.Context
