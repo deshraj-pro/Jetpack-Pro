@@ -2519,7 +2519,7 @@ index 00000000..de701b2e
 +}
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/AutoFeaturedImageUseCase.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/AutoFeaturedImageUseCase.kt
 new file mode 100644
-index 00000000..06901977
+index 00000000..e99b737c
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/AutoFeaturedImageUseCase.kt
 @@ -0,0 +1,250 @@
@@ -2608,8 +2608,8 @@ index 00000000..06901977
 +        // slug — the same order Bulk Publish pairs photos in.
 +        val photos = listDownloadsPhotos()
 +        val photo = findByNumber(photos, number)
-+            ?: slug?.takeIf { it.isNotBlank() }?.let { findByFileName(photos, it) }
-+            ?: slug?.takeIf { it.isNotBlank() }?.let { findByExifTag(photos, it) }
++            ?: slug.takeIf { it.isNotBlank() }?.let { findByFileName(photos, it) }
++            ?: slug.takeIf { it.isNotBlank() }?.let { findByExifTag(photos, it) }
 +            ?: return false
 +        val result = featuredImageHelper.queueFeaturedImageForUpload(
 +            postModel.id, site, photo.uri, photo.mimeType
