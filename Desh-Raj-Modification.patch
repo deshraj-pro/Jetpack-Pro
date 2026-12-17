@@ -1,5 +1,5 @@
 diff --git a/WordPress/build.gradle b/WordPress/build.gradle
-index 175a865f..c7bad3e8 100644
+index 175a865f..56299dd0 100644
 --- a/WordPress/build.gradle
 +++ b/WordPress/build.gradle
 @@ -100,6 +100,18 @@ android {
@@ -21,12 +21,33 @@ index 175a865f..c7bad3e8 100644
      defaultConfig {
          applicationId "org.wordpress.android"
          archivesBaseName = "$applicationId"
-@@ -258,8 +270,18 @@ android {
+@@ -217,7 +229,14 @@ android {
+             isDefault true
+             dimension "app"
+ 
+-            applicationId "com.jetpack.android"
++            // Jetpack Pro: own application id, so the app installs as its
++            // own app (deshraj.jetpack.pro) instead of Automattic's Jetpack.
++            applicationId "deshraj.jetpack.pro"
++            // Jetpack Pro 1.0 on the Jetpack 26.7 base: version shows as
++            // 26.7 (1). Own package, so no downgrade clash with upstream
++            // version codes (version.properties carries 1488...).
++            versionCode 1
++            versionName "26.7"
+             buildConfigField "boolean", "IS_JETPACK_APP", "true"
+             buildConfigField "boolean", "ENABLE_SITE_CREATION", "true"
+             buildConfigField "boolean", "ENABLE_ADD_SELF_HOSTED_SITE", "true"
+@@ -257,9 +276,22 @@ android {
+         }
  
          debug {
-             applicationIdSuffix ".prealpha"
+-            applicationIdSuffix ".prealpha"
 -            minifyEnabled false
 -            pseudoLocalesEnabled true
++            // Jetpack Pro: no ".prealpha" suffix, so the debug APK's package
++            // is exactly deshraj.jetpack.pro (the jetpack flavor's id above).
++            // Upstream used the suffix to install beside the Play Store app;
++            // our own application id already keeps it separate.
 +            // RightNews: shrink the debug APK like the release build does.
 +            // Stock debug builds ship unshrunk DEX, unused resources and
 +            // unstripped native libs, which is why the installed app was
@@ -42,6 +63,174 @@ index 175a865f..c7bad3e8 100644
          }
      }
  
+diff --git a/WordPress/google-services.json-example b/WordPress/google-services.json-example
+index feadc8cb..4ad7faa4 100644
+--- a/WordPress/google-services.json-example
++++ b/WordPress/google-services.json-example
+@@ -171,6 +171,48 @@
+           "status": 1
+         }
+       }
++    },
++    {
++      "client_info": {
++        "mobilesdk_app_id": "1:123:android:abc",
++        "android_client_info": {
++          "package_name": "deshraj.jetpack.pro"
++        }
++      },
++      "oauth_client": [
++        {
++          "client_id": "123-abc.apps.googleusercontent.com",
++          "client_type": 3
++        },
++        {
++          "client_id": "",
++          "client_type": 1,
++          "android_info": {
++            "package_name": "deshraj.jetpack.pro",
++            "certificate_hash": ""
++          }
++        }
++      ],
++      "api_key": [
++        {
++          "current_key": ""
++        }
++      ],
++      "services": {
++        "analytics_service": {
++          "status": 2,
++          "analytics_property": {
++            "tracking_id": ""
++          }
++        },
++        "appinvite_service": {
++          "status": 1,
++          "other_platform_oauth_client": []
++        },
++        "ads_service": {
++          "status": 1
++        }
++      }
+     }
+   ],
+   "configuration_version": "1"
+diff --git a/WordPress/src/debug/res/xml/shortcuts.xml b/WordPress/src/debug/res/xml/shortcuts.xml
+index 890b6ad3..fe773ba9 100644
+--- a/WordPress/src/debug/res/xml/shortcuts.xml
++++ b/WordPress/src/debug/res/xml/shortcuts.xml
+@@ -6,7 +6,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="org.wordpress.android.prealpha">
++            android:targetPackage="org.wordpress.android">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_STATS"/>
+@@ -19,7 +19,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="org.wordpress.android.prealpha">
++            android:targetPackage="org.wordpress.android">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_NOTIFICATIONS"/>
+@@ -32,7 +32,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="org.wordpress.android.prealpha">
++            android:targetPackage="org.wordpress.android">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.CREATE_NEW_POST"/>
+diff --git a/WordPress/src/jetpack/res/values/strings.xml b/WordPress/src/jetpack/res/values/strings.xml
+index f5c6d242..2513babd 100644
+--- a/WordPress/src/jetpack/res/values/strings.xml
++++ b/WordPress/src/jetpack/res/values/strings.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name" translatable="false">Jetpack</string>
++    <string name="app_name" translatable="false">Jetpack Pro</string>
+ 
+     <!-- About View -->
+ 
+diff --git a/WordPress/src/jetpack/res/xml/shortcuts.xml b/WordPress/src/jetpack/res/xml/shortcuts.xml
+index 8211bf4a..c9ec52d9 100644
+--- a/WordPress/src/jetpack/res/xml/shortcuts.xml
++++ b/WordPress/src/jetpack/res/xml/shortcuts.xml
+@@ -8,7 +8,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="com.jetpack.android">
++            android:targetPackage="deshraj.jetpack.pro">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_STATS"/>
+@@ -22,7 +22,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="com.jetpack.android">
++            android:targetPackage="deshraj.jetpack.pro">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_NOTIFICATIONS"/>
+@@ -36,7 +36,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="com.jetpack.android">
++            android:targetPackage="deshraj.jetpack.pro">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.CREATE_NEW_POST"/>
+diff --git a/WordPress/src/jetpackDebug/res/values/strings.xml b/WordPress/src/jetpackDebug/res/values/strings.xml
+index 09a03088..94fd31b3 100644
+--- a/WordPress/src/jetpackDebug/res/values/strings.xml
++++ b/WordPress/src/jetpackDebug/res/values/strings.xml
+@@ -1,4 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name" translatable="false">Jetpack Debug</string>
++    <string name="app_name" translatable="false">Jetpack Pro</string>
+ </resources>
+diff --git a/WordPress/src/jetpackDebug/res/xml/shortcuts.xml b/WordPress/src/jetpackDebug/res/xml/shortcuts.xml
+index e3b788e4..c9ec52d9 100644
+--- a/WordPress/src/jetpackDebug/res/xml/shortcuts.xml
++++ b/WordPress/src/jetpackDebug/res/xml/shortcuts.xml
+@@ -8,7 +8,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="com.jetpack.android.prealpha">
++            android:targetPackage="deshraj.jetpack.pro">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_STATS"/>
+@@ -22,7 +22,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="com.jetpack.android.prealpha">
++            android:targetPackage="deshraj.jetpack.pro">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.OPEN_NOTIFICATIONS"/>
+@@ -36,7 +36,7 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="org.wordpress.android.ui.main.WPMainActivity"
+-            android:targetPackage="com.jetpack.android.prealpha">
++            android:targetPackage="deshraj.jetpack.pro">
+             <extra
+                 android:name="org.wordpress.android.ui.ShortcutsNavigator.ACTION_OPEN_SHORTCUT"
+                 android:value="org.wordpress.android.ui.ShortcutsNavigator.CREATE_NEW_POST"/>
 diff --git a/WordPress/src/main/AndroidManifest.xml b/WordPress/src/main/AndroidManifest.xml
 index 2c2cff15..bb5db727 100644
 --- a/WordPress/src/main/AndroidManifest.xml
@@ -90,6 +279,24 @@ index 54d7ed6d..25932f62 100644
      public static void viewAppSettingsForResult(Activity activity) {
          Intent intent = new Intent(activity, AppSettingsActivity.class);
          AnalyticsTracker.track(AnalyticsTracker.Stat.OPENED_APP_SETTINGS);
+diff --git a/WordPress/src/main/java/org/wordpress/android/ui/deeplinks/DeepLinkOpenWebLinksWithJetpackHelper.kt b/WordPress/src/main/java/org/wordpress/android/ui/deeplinks/DeepLinkOpenWebLinksWithJetpackHelper.kt
+index a344b8d2..5465638b 100644
+--- a/WordPress/src/main/java/org/wordpress/android/ui/deeplinks/DeepLinkOpenWebLinksWithJetpackHelper.kt
++++ b/WordPress/src/main/java/org/wordpress/android/ui/deeplinks/DeepLinkOpenWebLinksWithJetpackHelper.kt
+@@ -97,6 +97,13 @@ class DeepLinkOpenWebLinksWithJetpackHelper @Inject constructor(
+     private fun getTodaysDate() = Date(System.currentTimeMillis())
+ 
+     private fun getPackageName(): String {
++        // Jetpack Pro: this app is the Jetpack app under its own package
++        // name (deshraj.jetpack.pro), so "is Jetpack installed" means us.
++        // Upstream derived com.jetpack.android[.suffix] from the app id,
++        // which no longer matches our application id.
++        if (buildConfigWrapper.isJetpackApp) {
++            return buildConfigWrapper.getApplicationId()
++        }
+         val appSuffix = buildConfigWrapper.getApplicationId().split(".").last()
+         val appPackage = if (appSuffix.isNotBlank() && !appSuffix.equals("ANDROID", ignoreCase = true)) {
+             "$JETPACK_PACKAGE_NAME.${appSuffix}"
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/main/MeFragment.kt b/WordPress/src/main/java/org/wordpress/android/ui/main/MeFragment.kt
 index f46f1bf9..24871e07 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/main/MeFragment.kt
@@ -105,6 +312,26 @@ index f46f1bf9..24871e07 100644
          rowAppSettings.setOnClickListener {
              ActivityLauncher.viewAppSettingsForResult(activity)
          }
+diff --git a/WordPress/src/main/java/org/wordpress/android/ui/main/jetpack/migration/JetpackMigrationViewModel.kt b/WordPress/src/main/java/org/wordpress/android/ui/main/jetpack/migration/JetpackMigrationViewModel.kt
+index 3f030ede..920e8e42 100644
+--- a/WordPress/src/main/java/org/wordpress/android/ui/main/jetpack/migration/JetpackMigrationViewModel.kt
++++ b/WordPress/src/main/java/org/wordpress/android/ui/main/jetpack/migration/JetpackMigrationViewModel.kt
+@@ -309,7 +309,14 @@ class JetpackMigrationViewModel @Inject constructor(
+         AppLog.d(T.NOTIFS, "Disable Notifications")
+         Intent().also { intent ->
+             intent.action = "org.wordpress.android.broadcast.DISABLE_NOTIFICATIONS"
+-            val appPackage = BuildConfig.APPLICATION_ID.replace("com.jetpack", "org.wordpress")
++            // Jetpack Pro: our application id is deshraj.jetpack.pro, so
++            // the upstream com.jetpack -> org.wordpress swap cannot derive
++            // the WordPress app's package; target it directly.
++            val appPackage = if (BuildConfig.APPLICATION_ID.startsWith("com.jetpack")) {
++                BuildConfig.APPLICATION_ID.replace("com.jetpack", "org.wordpress")
++            } else {
++                "org.wordpress.android"
++            }
+             intent.setPackage(appPackage)
+             AppLog.d(T.NOTIFS, intent.toString())
+             contextProvider.getContext().sendBroadcast(intent)
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapter.kt b/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapter.kt
 index 03535d83..69f0d87e 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/mysite/MySiteAdapter.kt
