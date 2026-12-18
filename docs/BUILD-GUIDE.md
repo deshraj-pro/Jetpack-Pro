@@ -38,7 +38,15 @@ Secrets na hon to build ban jayega, lekin WordPress.com login kaam nahi karega. 
 2. Laal wale step ko kholo aur error ki aakhri lines ka screenshot lo.
 3. Screenshot bhej do — error dekh kar fix ho jayega.
 
+## Release
+
+Taiyaar APK [Jetpack Pro v1.0 release](https://github.com/deshraj-pro/Jetpack-Pro/releases/tag/v1.0) par `jetpack-debug-apk.zip` naam se milta hai. Release wala APK hamesha sabse naye safal build ka hota hai.
+
 ## Build ka record
 
+- **18 December 2026, Build #7 (final):** safal, 13 minute 52 second, APK 85.8 MB. Isi build ka APK v1.0 release par hai.
+  https://github.com/deshraj-pro/Jetpack-Pro/actions/runs/50326617643
+- **18 December 2026, Build #6:** safal, 13 minute 58 second, APK 85.8 MB.
+  https://github.com/deshraj-pro/Jetpack-Pro/actions/runs/50315689477
 - **18 December 2026, Build #3:** safal, 13 minute 1 second, APK 85.9 MB.
   https://github.com/deshraj-pro/Jetpack-Pro/actions/runs/50266542569
