@@ -7806,7 +7806,7 @@ index 63d5fa82..2245ad50 100644
      }
  }
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
-index a9b528ef..4cb61b09 100644
+index a9b528ef..499b9d95 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
 @@ -5,6 +5,8 @@ package org.wordpress.android.ui.posts
@@ -7908,7 +7908,7 @@ index a9b528ef..4cb61b09 100644
 +        val post = action.post
 +        if (post.id == nextPostCardPostId && nextPostCard.visibility != View.VISIBLE) return
 +        nextPostCardPostId = post.id
-+        nextPostCardPostLink = post.link?.takeIf { it.isNotBlank() }
++        nextPostCardPostLink = post.link.takeIf { it.isNotBlank() }
 +        val number = DeshRajPrefs.getPostNumber(this@PostsListActivity, post.id)
 +        if (number != null) {
 +            nextPostNumberLabel.text = getString(
