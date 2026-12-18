@@ -7806,7 +7806,7 @@ index 63d5fa82..2245ad50 100644
      }
  }
 diff --git a/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
-index a9b528ef..37dfd0a3 100644
+index a9b528ef..4cb61b09 100644
 --- a/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
 +++ b/WordPress/src/main/java/org/wordpress/android/ui/posts/PostsListActivity.kt
 @@ -5,6 +5,8 @@ package org.wordpress.android.ui.posts
@@ -7839,7 +7839,7 @@ index a9b528ef..37dfd0a3 100644
      private var restorePreviousSearch = false
  
      @Suppress("DEPRECATION")
-@@ -242,10 +251,99 @@ class PostsListActivity : BaseAppCompatActivity(),
+@@ -242,10 +251,94 @@ class PostsListActivity : BaseAppCompatActivity(),
  
          fabButton.redirectContextClickToLongPressListener()
  
@@ -7895,11 +7895,6 @@ index a9b528ef..37dfd0a3 100644
 +        }
 +    }
 +
-+    override fun onResume() {
-+        super.onResume()
-+        refreshBulkPublishVisibility()
-+    }
-+
 +    /**
 +     * Jetpack Pro: after a post publishes, show the "Agli post
 +     * likho" card at the top of the list (when the Next post button
@@ -7939,7 +7934,7 @@ index a9b528ef..37dfd0a3 100644
      private fun PostListActivityBinding.initTabLayout(tabIndex: Int) {
         // Notification opens in Drafts tab
          tabLayout.getTabAt(tabIndex)?.select()
-@@ -358,6 +456,8 @@ class PostsListActivity : BaseAppCompatActivity(),
+@@ -358,6 +451,8 @@ class PostsListActivity : BaseAppCompatActivity(),
                          AppReviewManager.onPostPublished()
                      }
                  }
@@ -7948,7 +7943,7 @@ index a9b528ef..37dfd0a3 100644
              }
          }
      }
-@@ -372,6 +472,13 @@ class PostsListActivity : BaseAppCompatActivity(),
+@@ -372,6 +467,13 @@ class PostsListActivity : BaseAppCompatActivity(),
          } else {
              fabButton.hide()
          }
@@ -7962,7 +7957,15 @@ index a9b528ef..37dfd0a3 100644
  
          // The author selection is in the toolbar, which doesn't get initialized until
          // after loadViewState is invoked. After the toolbar is initialized, the state is
-@@ -460,6 +567,9 @@ class PostsListActivity : BaseAppCompatActivity(),
+@@ -428,6 +530,7 @@ class PostsListActivity : BaseAppCompatActivity(),
+         super.onResume()
+         ActivityId.trackLastActivity(ActivityId.POSTS)
+         AppReviewManager.showInAppReviewsPromptIfNecessary(this)
++        refreshBulkPublishVisibility()
+     }
+ 
+     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+@@ -460,6 +563,9 @@ class PostsListActivity : BaseAppCompatActivity(),
              return true
          } else if (item.itemId == R.id.author_filter_menu_item) {
              return true
@@ -7972,7 +7975,7 @@ index a9b528ef..37dfd0a3 100644
          }
          return super.onOptionsItemSelected(item)
      }
-@@ -469,6 +579,8 @@ class PostsListActivity : BaseAppCompatActivity(),
+@@ -469,6 +575,8 @@ class PostsListActivity : BaseAppCompatActivity(),
          menuInflater.inflate(R.menu.posts_and_pages_list_menu, menu)
          authorFilterMenuItem = menu.findItem(R.id.author_filter_menu_item)
          searchActionButton = menu.findItem(R.id.toggle_search)
@@ -7981,7 +7984,7 @@ index a9b528ef..37dfd0a3 100644
  
          binding.initSearchView()
          initAuthorFilter(authorFilterMenuItem)
-@@ -549,6 +661,8 @@ class PostsListActivity : BaseAppCompatActivity(),
+@@ -549,6 +657,8 @@ class PostsListActivity : BaseAppCompatActivity(),
  
          viewModel.isSearchExpanded.observe(this@PostsListActivity) { isExpanded ->
              authorFilterMenuItem.isVisible = !isExpanded
