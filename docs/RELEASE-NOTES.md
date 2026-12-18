@@ -28,4 +28,3 @@ Pehla Jetpack Pro release. Version phone me **26.7 (1)** dikhega. Release wala A
 - Naya package hai, isliye ye **nayi app** ki tarah install hogi. Purani app ka login isme nahi aayega — dobara login karna hoga.
 - WordPress.com login ke liye OAuth app me kuch badalna nahi hai.
 - Build: GitHub Actions Build #7, 18 December 2026, safal (13 minute 52 second).
-  https://github.com/deshraj-pro/Jetpack-Pro/actions/runs/50326617643

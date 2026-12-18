@@ -45,8 +45,7 @@ Taiyaar APK [Jetpack Pro v1.0 release](https://github.com/deshraj-pro/Jetpack-Pr
 ## Build ka record
 
 - **18 December 2026, Build #7 (final):** safal, 13 minute 52 second, APK 85.8 MB. Isi build ka APK v1.0 release par hai.
-  https://github.com/deshraj-pro/Jetpack-Pro/actions/runs/50326617643
 - **18 December 2026, Build #6:** safal, 13 minute 58 second, APK 85.8 MB.
-  https://github.com/deshraj-pro/Jetpack-Pro/actions/runs/50315689477
 - **18 December 2026, Build #3:** safal, 13 minute 1 second, APK 85.9 MB.
-  https://github.com/deshraj-pro/Jetpack-Pro/actions/runs/50266542569
+
+Saare builds repo ke [Actions page](https://github.com/deshraj-pro/Jetpack-Pro/actions) par dikhte hain.
