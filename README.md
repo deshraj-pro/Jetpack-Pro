@@ -35,6 +35,8 @@ Ye ek personally modified Jetpack / WordPress Android app hai, jo **Right News**
 
 Ye WordPress-Android **26.7** version par based hai. App ka naam **Jetpack Pro** hai, package `deshraj.jetpack.pro` hai aur version **26.7 (1)** hai. Saari modifications ek hi patch file — `Desh-Raj-Modification.patch` — se apply hoti hain, aur APK GitHub Actions se apne aap ban jata hai. Build sirf **64-bit (arm64)** ka hota hai, isliye APK ka size chhota rehta hai. Ye official Jetpack app ke saath-saath install hota hai — ye Play Store update nahi hai.
 
+**Current release: [Jetpack Pro v1.0](https://github.com/deshraj-pro/Jetpack-Pro/releases/tag/v1.0)** — final Build #7 ka APK (`jetpack-debug-apk.zip`, 85.8 MB) release page se download hota hai.
+
 > **Ye app sirf Right News par nahi, kisi bhi WordPress site par chalega.** Login karke jo site select karoge, saare features usi site par kaam karenge.
 
 ---
@@ -70,11 +72,13 @@ Photo phone ke **Downloads folder** me honi chahiye. Photo dhoondhne ka order ye
 2. **File ka naam:** Slug ke shabd, beech me space — jaise `Shimla Barfbari Paryatak Bheed.jpg`
 3. **Photo ke comment me slug:** Jaise `shimla-barfbari-paryatak-bheed`
 
+**Ek hi number ki do photo hon to sabse nayi download hui photo select hogi** — purani photo Downloads me padi reh gayi ho to bhi nayi wali hi lagegi.
+
 Comment me hyphen ho ya space, dono chalega. Bade-chhote akshar se bhi fark nahi padta. Photo jaisi hai waisi hi lagegi, size kam nahi hota.
 
 ### 3. Smart Publish Sheet
 
-Publish dabane par sheet me **Slug, Tags, Categories, Image aur Sharing** — sab ek jagah dikhta hai aur yahin se change bhi ho jata hai.
+Publish dabane par sheet me **Slug, Tags, Categories, Image aur Sharing** — sab ek jagah dikhta hai aur yahin se change bhi ho jata hai. **Image wali jagah par photo ka preview dikhta hai**, taaki publish se pehle sahi photo lagi hai ya nahi, ye turant pata chal jaye.
 
 **Require all fields to publish** setting ON ho to publish button tabhi chalega jab slug, tags, categories aur image — chaaro set honge. Kuch missing ho to publish nahi hoga.
 
@@ -111,6 +115,7 @@ Ye jis site me login ho, usi site ke data se chalta hai. Site ka data public hon
 
 - PUBLISH ke paas **Post Settings** button, hamesha dikhta hai
 - Post Settings khulte hi sabse upar Slug, Tags, Category wala card
+- Post Settings me featured photo apne size ke hisaab se dikhti hai
 - Slug likhte hi set ho jata hai, clear (×) button ke saath
 - Khali paragraph apne aap saaf
 - Debug Menu nahi hai
