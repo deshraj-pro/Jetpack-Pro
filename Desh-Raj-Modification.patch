@@ -10777,10 +10777,10 @@ index 45f373f3..6307c85f 100644
      public static final int NOTIFICATIONS_PERMISSION_REQUEST_CODE = 90;
 diff --git a/WordPress/src/main/java/org/wordpress/android/util/image/ImageViewAspectRatio.kt b/WordPress/src/main/java/org/wordpress/android/util/image/ImageViewAspectRatio.kt
 new file mode 100644
-index 00000000..e69e02d2
+index 00000000..b95cd1c2
 --- /dev/null
 +++ b/WordPress/src/main/java/org/wordpress/android/util/image/ImageViewAspectRatio.kt
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,100 @@
 +package org.wordpress.android.util.image
 +
 +import android.graphics.drawable.Drawable
@@ -10818,10 +10818,13 @@ index 00000000..e69e02d2
 +    if (width > 0) {
 +        setHeightForDrawable(drawable)
 +    } else {
-+        doOnLayout { laidOutView ->
-+            val currentDrawable = laidOutView.drawable
++        // `this` here is the ImageView extension receiver; doOnLayout's
++        // lambda parameter is typed as plain View, so use the receiver
++        // directly instead of the lambda parameter.
++        doOnLayout {
++            val currentDrawable = drawable
 +            if (currentDrawable != null) {
-+                laidOutView.setHeightForDrawable(currentDrawable)
++                setHeightForDrawable(currentDrawable)
 +            }
 +        }
 +    }
