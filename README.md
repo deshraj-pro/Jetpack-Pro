@@ -35,7 +35,7 @@ Ye ek personally modified Jetpack / WordPress Android app hai, jo **Right News**
 
 Ye WordPress-Android **26.7** version par based hai. App ka naam **Jetpack Pro** hai, package `deshraj.jetpack.pro` hai aur version **26.7 (1)** hai. Saari modifications ek hi patch file — `Desh-Raj-Modification.patch` — se apply hoti hain, aur APK GitHub Actions se apne aap ban jata hai. Build sirf **64-bit (arm64)** ka hota hai, isliye APK ka size chhota rehta hai. Ye official Jetpack app ke saath-saath install hota hai — ye Play Store update nahi hai.
 
-**Current release: [Jetpack Pro v1.0](https://github.com/deshraj-pro/Jetpack-Pro/releases/tag/v1.0)** — final Build #7 ka APK (`jetpack-debug-apk.zip`, 85.8 MB) release page se download hota hai.
+**Current release: [Jetpack Pro v1.0](https://github.com/deshraj-pro/Jetpack-Pro/releases/tag/v1.0)** — taiyaar APK (`jetpack-debug-apk.zip`, 85.8 MB) release page se download hota hai.
 
 > **Ye app sirf Right News par nahi, kisi bhi WordPress site par chalega.** Login karke jo site select karoge, saare features usi site par kaam karenge.
 
