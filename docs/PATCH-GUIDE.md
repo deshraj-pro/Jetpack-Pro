@@ -12,7 +12,7 @@ Jetpack Pro ki saari modifications ek hi file me hain: `Desh-Raj-Modification.pa
 6. **Jetpack Pro pehchan** — app naam "Jetpack Pro", package `deshraj.jetpack.pro`, version 26.7 (1). Naya D-bijli logo sab jagah (app icon, khulne wali screen, welcome screen, About, Help, Reader), safed khulne wali screen par "Jetpack Pro" aur "by Desh Raj", red theme (status aur graph ke rang waise hi).
 7. **Me, About aur Help screens** — Share, About, GitHub aur Log out links; "My Profile" aur "Experimental Features" hataye gaye. About me "Desh Raj Family" ke do logo — Jetpack Pro aur CC Nyay And Services (original logo). Help me "Contact Desh Raj" (email app), "Jetpack Pro Guide" aur "Report a Problem".
 8. **CC Nyay And Services** — Me screen par CCNS poster card (Log out ke neeche, tap par ccns.in khulta hai) aur Reader khulte hi ccns.in ki posts sabse pehle, Reader ke usi design me.
-9. **Editor improvements** — Post Settings button, Post Settings me photo apne size ke hisaab se, slug clear-×, khali paragraph saaf, Debug Menu band.
+9. **Editor improvements** — Post Settings button, Post Settings me featured photo dikhti hai, slug clear-×, khali paragraph saaf, Debug Menu band.
 10. **Halka APK** — sirf 64-bit (arm64), code aur resources sikude hue, debug symbols band.
 
 ## Settings

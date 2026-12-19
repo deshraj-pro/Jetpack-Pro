@@ -19,7 +19,7 @@ Pehla Jetpack Pro release. Version phone me **26.7 (1)** dikhega. Release wala A
 - **Me screen saaf:** Share, About, GitHub aur Log out links; "My Profile" aur "Experimental Features" hataye gaye
 - **About aur Help screens:** "Desh Raj Family" ke do logo (Jetpack Pro aur CC Nyay And Services); "Contact Desh Raj" se email app khulta hai; "Jetpack Pro Guide" aur "Report a Problem" ke links
 - **CC Nyay And Services:** Me screen par CCNS poster card (tap par ccns.in khulta hai) aur Reader khulte hi ccns.in ki posts sabse pehle
-- **Post Settings:** featured photo apne size ke hisaab se dikhti hai
+- **Post Settings:** featured photo dikhti hai
 - **Settings:** kul 4, sab default ON — Desh Raj Meta, Auto-attach featured image, Author Stats, Require all fields to publish
 - **Halka APK:** sirf 64-bit (arm64), sikuda hua code — 85.8 MB
 
