@@ -115,7 +115,7 @@ Ye jis site me login ho, usi site ke data se chalta hai. Site ka data public hon
 
 - PUBLISH ke paas **Post Settings** button, hamesha dikhta hai
 - Post Settings khulte hi sabse upar Slug, Tags, Category wala card
-- Post Settings me featured photo apne size ke hisaab se dikhti hai
+- Post Settings me featured photo dikhti hai
 - Slug likhte hi set ho jata hai, clear (×) button ke saath
 - Khali paragraph apne aap saaf
 - Debug Menu nahi hai
